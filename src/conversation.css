@@ -36,3 +36,7 @@
 .answer-limitation { padding:16px; background:var(--warning); color:var(--warning-ink); }
 @media(max-width:767px) { .conversation-answer,.research-panel { padding:22px; } .conversation-answer h2,.research-panel h2 { font-size:26px; } .research-panel form > div { flex-direction:column; } .research-panel .primary-button { width:100%; } .followup-form input { padding:12px; } }
 .search-hero-compact .composer-toolbar .primary-button { align-self:center; }
+
+.answer-record-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--accent); font-weight:600; }
+#matched-preparations { scroll-margin-top:5rem; }
+.conversation-answer > h2:first-child { margin-top:0; }

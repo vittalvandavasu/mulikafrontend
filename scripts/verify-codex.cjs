@@ -115,6 +115,17 @@ const server = http.createServer((req,res) => {
     assert((await page.locator('.context-summary').textContent()).includes('Non-binary'));
     assert.equal(await page.locator('.source-summary').getAttribute('open'),null);
     assert.equal(await page.locator('.record-references').first().getAttribute('open'),null);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({width, height:900});
+      assert.equal(await page.locator('.conversation-answer ol li').count(), 1);
+      const explore = page.locator('.answer-record-link');
+      const count = Number((await explore.innerText()).match(/\d+/)?.[0] || 1);
+      await explore.click();
+      await page.waitForFunction(() => document.activeElement?.id === 'matched-preparations');
+      assert.equal(await page.locator('.formulation-card').count(), count);
+      const fewer = page.getByRole('button', {name:'Show fewer records'});
+      if (await fewer.count()) await fewer.click();
+    }
     const firstRecord = page.locator('.formulation-card').first();
     await firstRecord.getByRole('button',{name:'Make Yourself',exact:true}).click();
     await page.getByRole('heading',{name:'Make Yourself',exact:true}).waitFor();

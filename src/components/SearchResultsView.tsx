@@ -34,18 +34,21 @@ export const SearchResultsView: React.FC<Props> = ({ searchResult, loading, quer
   if(!searchResult) return null;
   const result=searchResult;
   const herbMatches = matchingHerbs(topic,herbs).slice(0,3);
-  const conversation = <ConversationAnswer query={query} result={result} onSource={onNavigateToSource} onSearch={onFollowup}/>;
+  const conversation = <ConversationAnswer query={query} result={result} onSource={onNavigateToSource} onSearch={onFollowup} onExplore={() => {
+    setAll(true);
+    requestAnimationFrame(() => document.getElementById('matched-preparations')?.focus());
+  }}/>;
   const research = <ResearchPanel key={topic} query={topic}/>;
   const catalogue=herbMatches.length > 0 && <section className="entity-matches"><h2>Herbs matching your search</h2>{herbMatches.map(herb => {const linked=relatedHerbRecords(herb,entries);return <article className="discovery-result" key={herb.id}><span className="eyebrow">HERB · BOTANICAL CATALOGUE</span><h3>{englishHerbName(herb)}</h3><p>{herb.description || `Recorded names and botanical identity: ${herb.botanical}`}</p><ContextActions make={linked.length > 0} entity={{kind:'herb',id:herb.id,label:englishHerbName(herb),recordIds:linked.map(entry=>entry.id)}}/><details><summary>Names and botanical identity</summary><p>{herb.botanical}</p><p lang="te">{herb.telugu}</p><p>{herb.sanskrit} · {herb.common_names.join(', ')}</p><p>Catalogue identity is separate from claim-level source verification.</p></details></article>;})}</section>;
-  if(result.status === ThreeStateStatus.UNKNOWN || result.is_abstention || !result.status) return <div className="results-layout">{conversation}{research}{catalogue}<section className="abstention" aria-live="polite"><SearchX size={32}/><EvidenceBadge status={ThreeStateStatus.UNKNOWN}/><h2>We couldn’t verify this in Mulika’s current source collection.</h2><p>Mulika avoids generating a traditional medical claim when the available indexed sources do not provide sufficient evidence.</p><ContextActions entity={{kind:'query',id:query,label:query || 'Your question',recordIds:[]}} make={false} buy={false}/><div className="button-row"><button onClick={() => document.getElementById('ask-input')?.focus()}>Try another spelling</button><a href="#herbs">Search a herb</a><a href="#ailments">Browse related topics</a><a href="#sources">Explore manuscripts <ArrowRight size={16}/></a></div></section></div>;
+  if(result.status === ThreeStateStatus.UNKNOWN || result.is_abstention || !result.status) return <div className="results-layout"><EvidenceBadge status={ThreeStateStatus.UNKNOWN}/>{conversation}{research}{catalogue}<section className="abstention" aria-live="polite"><ContextActions entity={{kind:'query',id:query,label:query || 'Your question',recordIds:[]}} make={false} buy={false}/><div className="button-row"><button onClick={() => document.getElementById('ask-input')?.focus()}>Try another spelling</button><a href="#herbs">Search a herb</a><a href="#ailments">Browse related topics</a><a href="#sources">Explore manuscripts <ArrowRight size={16}/></a></div></section></div>;
   const matches=result.manuscript_matches || result.topManuscriptMatches || [];
   return <div className="results-layout">
-    <header className="discovery-results-heading"><p className="sr-only" role="status">Search complete. {matches.length} source records for {query}.</p><p className="eyebrow">YOUR DISCOVERY</p><h2>{query || 'Search results'}</h2><p>{matches.length} source records. Explore a preparation or check its source.</p><EvidenceBadge status={result.status}/></header>
+    <header className="discovery-results-heading"><p className="sr-only" role="status">Search complete. {matches.length} source records for {query}.</p><h2>{query || 'Search results'}</h2><EvidenceBadge status={result.status}/></header>
     {normalizeName(topic) !== normalizeName(query) && <p className="conversation-topic">Search topic: <strong>{topic}</strong></p>}
     {conversation}
     <SafetyAlert text={result.safety_note}/>
     {catalogue}
-    <section aria-label="Source-linked discoveries"><div className="formulation-grid">{(all ? matches : matches.slice(0,3)).map(entry => <article className="formulation-card discovery-result" key={entry.id}>
+    <section id="matched-preparations" tabIndex={-1} aria-label="Source-linked discoveries"><div className="formulation-grid">{(all ? matches : matches.slice(0,3)).map(entry => <article className="formulation-card discovery-result" key={entry.id}>
       <div className="card-topline"><span>TRADITIONAL PREPARATION</span><button className="icon-button" aria-label={`${isRecipeSaved?.(entry.id) ? 'Unsave' : 'Save'} ${entry.herb}`} aria-pressed={!!isRecipeSaved?.(entry.id)} onClick={() => onSaveRecipe?.(entry)}><Bookmark size={19} fill={isRecipeSaved?.(entry.id) ? 'currentColor' : 'none'}/></button></div>
       <h3>{englishHerbName(entry)}</h3><p className="result-description">{entry.preparation_type || 'Recorded preparation'} · Traditionally described for {entry.ailment} in {entry.source_short}.</p>
       <ContextActions entity={{kind:'formulation',id:entry.id,label:entry.herb,recordIds:[entry.id]}}/>

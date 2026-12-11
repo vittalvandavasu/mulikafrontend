@@ -32,9 +32,9 @@ export function PreparationHero({ onSearch, videoSrc }: { onSearch: (query: stri
     {videoSrc && <video ref={video} className="hero-art" src={videoSrc} poster={artwork} muted loop playsInline aria-hidden="true"/>}
     <div className="hero-shade"/><div className="hero-seal" aria-hidden="true"><span>ROOTED IN</span><Leaf size={38} strokeWidth={1}/><span>TRADITION</span></div><div className="hero-image-label" aria-hidden="true"><span>01 / THE ART OF PREPARATION</span><span>Plant. Practice. Perspective.</span></div>
     <div className="hero-copy">
-      <span className="home-eyebrow">THE LIVING BOTANICAL LIBRARY</span>
+      <span className="home-eyebrow">TELUGU BOTANICAL LIBRARY</span>
       <h1 id="home-title">Old wisdom.<br/>A fresh<br/><em>perspective.</em></h1>
-      <p>Discover the plants, preparations and Telugu traditions<br className="desktop-only"/> that bring herbal knowledge to life.</p>
+      <p>Search by herb or health topic to find traditional preparations and the pages they come from.</p>
       <form className="home-search" role="search" onSubmit={event => { event.preventDefault(); if(query.trim()) onSearch(query.trim()); }}>
         <label className="sr-only" htmlFor="home-search-input">Search herbs, ailments and remedies</label>
         <Search size={22} aria-hidden="true"/>
@@ -43,7 +43,6 @@ export function PreparationHero({ onSearch, videoSrc }: { onSearch: (query: stri
       </form>
       <div className="hero-suggestions"><span>Try</span>{['Digestion','Sleep','Skin','Tulsi'].map(value => <button key={value} onClick={() => onSearch(value)}>{value}</button>)}</div>
     </div>
-    <div className="hero-caption"><span>HERBS · PREPARATIONS · ORIGINAL TEXTS</span><span>SCROLL TO EXPLORE ↓</span></div>
     {videoSrc && !reduced && <button className="hero-play" onClick={() => setPlaying(value => !value)} aria-label={playing ? 'Pause background film' : 'Play background film'}>{playing ? <Pause/> : <Play/>}</button>}
   </section>;
 }
@@ -61,7 +60,7 @@ export function BotanicalHome({ navigate, onSearch, herbs, onHerb, onCustomize }
     .map(name => herbs.find(herb => herb.botanical.includes(name))).filter((herb): herb is HerbMonograph => !!herb);
   return <div className="botanical-home">
     <PreparationHero onSearch={onSearch}/>
-    <div className="editorial-intro"><span>YOUR CURIOSITY. YOUR WAY IN.</span><p>A world of knowledge.<br/><em>Start somewhere familiar.</em></p><span className="editorial-intro-mark" aria-hidden="true">↙</span></div><section className="home-section home-paths" aria-label="Choose your path">
+    <section className="home-section home-paths" aria-label="Choose your path">
       {[
         { title:'Discover', text:'Find herbs, traditional preparations, and their source stories.', action:'Start discovering', run:() => navigate('search'), tone:'sage' },
         { title:'Know the herb', text:'English names, Telugu names, and the plants behind them.', action:'Browse herbs', run:() => navigate('herbs'), tone:'earth' },
