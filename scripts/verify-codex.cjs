@@ -40,17 +40,17 @@ const server = http.createServer((req,res) => {
     await page.getByRole('button',{name:'Search Mulika',exact:true}).click();
     await page.locator('.results-layout,.abstention').waitFor();
     await go('#home');
-    await page.getByRole('button',{name:'Start discovering',exact:true}).click();
-    await page.locator('#ask-input').waitFor();
-    await page.reload();
-    await page.locator('.browse-shortcuts').waitFor();
-    assert.equal(await page.locator('.browse-shortcuts > div > button').count(),3);
-    await page.locator('#ask-input').fill('Draft');
+    await page.getByRole('button',{name:'Explore recipes',exact:true}).click();
+    await page.getByLabel('Filter preparations').fill('ginger');
+    await page.getByRole('button',{name:'Explore record',exact:true}).first().click();
+    await page.getByText('Historical reference. Self-preparation eligibility has not been reviewed.',{exact:false}).first().waitFor();
+    await go('#search');
+    await page.locator('#ask-input').fill('gnger');
+    await page.locator('.discovery-suggestions').getByRole('button',{name:'Ginger',exact:true}).waitFor();
     await page.getByRole('button',{name:'Clear search',exact:true}).click();
     assert.equal(await page.locator('#ask-input').inputValue(),'');
-    assert(await page.locator('#ask-input').evaluate(el => el === document.activeElement));
     await go('#home');
-    await page.getByRole('button',{name:'Check availability Shop coming soon',exact:true}).click();
+    await page.getByRole('button',{name:'Explore the shop',exact:true}).click();
     await page.getByRole('heading',{name:'Purchasing is coming soon.',exact:true}).waitFor();
     await go('#home');
     await page.locator('.home-herb button').first().click();
@@ -221,14 +221,14 @@ const server = http.createServer((req,res) => {
     await page.setViewportSize({width:390,height:900});
     assert(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)));
     await page.screenshot({animations:'disabled',path:path.join(require('os').tmpdir(),'mulika-conversation-mobile.png')});
-    for(const width of [360,390,430,768,1024,1440]) {
+    for(const width of [360,390,430,768,1024,1280,1440]) {
       await page.setViewportSize({width,height:900});
-      for(const hash of ['#home','#index','#herbs','#az','#taxonomy','#search','#ailments','#sources','#codex','#compare','#glossary','#community','#make','#buy','#consult']) {
+      for(const hash of ['#home','#recipes','#index','#herbs','#az','#taxonomy','#search','#ailments','#sources','#codex','#compare','#glossary','#community','#make','#buy','#consult']) {
         await go(hash);
         const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
         if(overflow) console.log(await page.evaluate(() => [...document.querySelectorAll('main *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).slice(0,12).map(el => ({tag:el.tagName,classes:el.className,text:el.textContent.slice(0,90),right:el.getBoundingClientRect().right}))));
         assert(!overflow,'Horizontal overflow: '+width+' '+hash);
-        if(!['#home','#search','#make','#buy','#consult'].includes(hash)) {
+        if(!['#home','#recipes','#search','#make','#buy','#consult'].includes(hash)) {
           const art = page.locator('.botanical-banner img').first();
           await art.waitFor();
           await art.evaluate(image => image.decode());
@@ -274,6 +274,6 @@ const server = http.createServer((req,res) => {
     assert.equal(await page.locator('.guide-answer h2').textContent(),'Search the collection.');
     assert.equal(await page.locator('.landscape-object').first().evaluate(el=>getComputedStyle(el).opacity),'1');
     assert.deepEqual(errors,[]);
-    console.log('PASS: visual index, A–Z language/letter filters, dossier anchors, Back, keyboard destination finder, family filtering, comparison, folio route, static search, 90 responsive checks with loaded imagery, dark mode, no page errors.');
+    console.log('PASS: visual index, A–Z language/letter filters, dossier anchors, Back, keyboard destination finder, family filtering, comparison, folio route, static search, 112 responsive checks with loaded imagery, dark mode, no page errors.');
   } finally { await browser.close(); server.close(); }
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

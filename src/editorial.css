@@ -130,3 +130,26 @@
   @keyframes editorial-arrive { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
   @keyframes seal-arrive { from { opacity:0; transform:rotate(-35deg) scale(.85); } to { opacity:1; transform:rotate(-13deg) scale(1); } }
 }
+.botanical-home .botanical-hero { min-height: 580px; height: min(690px, 80svh); }
+.botanical-home .hero-copy h1 { font-size: clamp(44px, 5.6vw, 82px); line-height: 1.05; }
+.preparation-library label { display: grid; gap: 8px; max-width: 32rem; margin-block: 16px; }
+.preparation-library input { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px; color: var(--ink); font-size: 16px; }
+.preparation-library-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 16px; margin-top: 16px; }
+.preparation-library-grid .primary-button { display: flex; margin-top: 14px; }
+@media(max-width:767px) {
+  .botanical-home .botanical-hero { height: auto; min-height: 0; padding-bottom: 290px; }
+  .botanical-home .hero-copy h1 { font-size: clamp(39px, 10.3vw, 62px); }
+  .botanical-home .hero-art,.botanical-home .hero-shade { height: 260px; }
+  .botanical-home .hero-seal { bottom: 215px; }
+  .botanical-hero::before { height: 255px; }
+}
+.discovery-suggestions { grid-column:1 / -1; grid-row:4; display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:var(--surface); border-radius:8px; }
+.discovery-suggestions strong { width:100%; font-size:13px; }
+.discovery-suggestions button { border:1px solid var(--line); border-radius:8px; padding:0 12px; background:var(--paper); }
+@media (min-width:768px) and (max-width:1000px) {
+  .codex-topbar .nav-inner { gap:12px; }
+  .codex-topbar .desktop-nav { gap:2px; }
+  .codex-topbar .desktop-nav button { padding-inline:7px; font-size:12px; }
+  .codex-topbar .nav-actions { gap:4px; }
+  .codex-topbar .brand-sub { display:none; }
+}

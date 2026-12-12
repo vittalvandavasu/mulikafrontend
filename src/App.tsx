@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+import { PreparationLibrary } from './components/PreparationLibrary';
 import { resolveFollowup, searchTerms } from './lib/searchUnderstanding';
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { 
@@ -25,6 +27,7 @@ import { Navbar } from './components/Navbar';
 import { AilmentContext, EMPTY_CONTEXT, SearchContextSummary } from './components/SearchContext';
 import { SearchHero } from './components/SearchHero';
 import { SearchResultsView } from './components/SearchResultsView';
+const DemoLab = import.meta.env.DEV ? lazy(() => import('./components/DemoLab')) : null;
 const ManuscriptReader = lazy(() => import('./components/ManuscriptReader').then(m => ({ default: m.ManuscriptReader }))); 
 import { HerbEncyclopedia } from './components/HerbEncyclopedia';
 import { AilmentDirectory } from './components/AilmentDirectory';
@@ -42,6 +45,7 @@ import { GLOSSARY_TERMS, MEASUREMENT_UNITS, ANTIDOTE_ENTRIES, SHODHANAM_ENTRIES 
 import { INITIAL_USER_REMEDIES } from './data/userRemedies';
 
 export function App() {
+  const [ingredientReturn,setIngredientReturn] = useState(false);
   const [selectedHerbId, setSelectedHerbId] = useState<string | undefined>();
   const [selectedAilmentId, setSelectedAilmentId] = useState<string | undefined>();
   const [activeTab, setActiveTab] = useState<string>('home');
@@ -98,16 +102,11 @@ export function App() {
     }
   });
 
-  // Recent Searches State with localStorage Persistence
-  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
-    try {
-      const stored = localStorage.getItem('mulika_recent_searches');
-      const parsed = stored ? JSON.parse(stored) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
+  // Free-text questions can contain health information. Keep continuity in memory.
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  useEffect(() => {
+    try { localStorage.removeItem('mulika_recent_searches'); } catch {}
+  }, []);
 
   // Parse URL hash on mount and hashchange for direct deep linking
   const parseUrlHash = () => {
@@ -133,7 +132,7 @@ export function App() {
           initialCompareHerb: compareHerb
         });
         setActiveTab('codex');
-      } else if (['home', 'make', 'buy', 'consult', 'index', 'az', 'taxonomy', 'search', 'herbs', 'ailments', 'glossary', 'community', 'sources'].includes(tab)) {
+      } else if ((tab === 'demo' && DemoLab) || ['recipes', 'home', 'make', 'buy', 'consult', 'index', 'az', 'taxonomy', 'search', 'herbs', 'ailments', 'glossary', 'community', 'sources'].includes(tab)) {
         setActiveTab(tab);
       }
     } catch (e) {
@@ -229,9 +228,6 @@ export function App() {
     setRecentSearches(prev => {
       const filtered = prev.filter(q => q.toLowerCase() !== recentQuery.toLowerCase());
       const updated = [recentQuery, ...filtered].slice(0, 6);
-      try {
-        localStorage.setItem('mulika_recent_searches', JSON.stringify(updated));
-      } catch {}
       return updated;
     });
 
@@ -402,10 +398,18 @@ export function App() {
       />
 
       <main id="main-content" tabIndex={-1} className="flex-1 pb-24 lg:pb-16">
-        {!['home','search','make','buy','consult'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
+        {!['home','search','make','buy','consult','recipes','demo'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
         {actionError && <div role="alert" className="error-state">{actionError}<button onClick={() => setActionError(null)}>Dismiss</button></div>}
         {activeTab === 'home' && <BotanicalHome navigate={handleTabChange} onSearch={handleSearch} herbs={herbs} onHerb={id => { setSelectedHerbId(id); handleTabChange('herbs'); }} onCustomize={() => { setSearchContext(context => ({...context, enabled:true})); handleTabChange('search'); }}/>}
-        {['make','buy','consult'].includes(activeTab) && <ExperiencePage key={activeTab+currentJourneyContext.entity.id} journey={activeTab as Journey} context={currentJourneyContext} entries={entries} herbs={herbs} back={() => handleTabChange(currentJourneyContext.returnTab)} source={entry => handleNavigateToSource(entry.source_id,entry.page,entry.id)} herb={id => {setSelectedHerbId(id);handleTabChange('herbs');}} move={(journey,ingredient) => {setJourneyContext({...currentJourneyContext,ingredient});handleTabChange(journey);}}/>}
+        {['make','buy','consult'].includes(activeTab) && <ExperiencePage key={activeTab+currentJourneyContext.entity.id} journey={activeTab as Journey} context={currentJourneyContext} entries={entries} herbs={herbs} back={() => handleTabChange(currentJourneyContext.returnTab)} source={entry => handleNavigateToSource(entry.source_id,entry.page,entry.id)} herb={id => {setIngredientReturn(true);setSelectedHerbId(id);handleTabChange('herbs');}} move={(journey,ingredient) => {setJourneyContext({...currentJourneyContext,ingredient});handleTabChange(journey);}}/>}
+        {activeTab === 'herbs' && ingredientReturn && <div className="experience-page"><button onClick={() => {
+          setIngredientReturn(false);
+          handleTabChange('make');
+        }}>Back to preparation</button></div>}
+        {activeTab === 'recipes' && <PreparationLibrary entries={entries} onOpen={entry =>
+          openJourney('make', {kind:'formulation', id:entry.id, label:entry.herb, recordIds:[entry.id]})
+        }/>}
+        {activeTab === 'demo' && DemoLab && <Suspense fallback={<p role="status">Opening demo…</p>}><DemoLab/></Suspense>}
         {activeTab === 'index' && <CodexIndex navigate={handleTabChange} entriesCount={entries.length} herbsCount={herbs.length}/>}
         {activeTab === 'search' && (
           <div className="space-y-6">
