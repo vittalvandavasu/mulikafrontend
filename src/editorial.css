@@ -153,3 +153,45 @@
   .codex-topbar .nav-actions { gap:4px; }
   .codex-topbar .brand-sub { display:none; }
 }
+.hero-destinations,.demo-switcher {display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+.hero-destinations button,.demo-switcher button {border:1px solid currentColor; border-radius:24px; padding:9px 13px; min-height:44px; font-size:13px}
+.hero-destinations button {color:#173b2d}
+.demo-switcher [aria-pressed=true] {background:#173b2d;color:#fff}
+.specimen-spread {display:grid;gap:0;border-bottom:1px solid var(--line)}
+.specimen-plate {background:#f5ecda;margin:0;padding:16px;color:#213b2e}
+.specimen-plate img {display:block;width:100%;height:270px;object-fit:contain}
+.specimen-plate figcaption {font-size:12px;line-height:1.5;margin-top:8px}
+.specimen-plate a {text-decoration:underline}
+.dossier-research {padding:0 24px 16px}
+.demo-lab {max-width:1180px}
+.demo-banner {background:#173b2d;color:#fff;border-radius:9px;padding:12px 16px;font-weight:700}
+.demo-banner span {font-weight:400;margin-left:10px;display:inline-block}
+.demo-lab > header {margin-block:22px}
+.demo-shop,.demo-catalogue {display:grid;gap:16px;align-items:start}
+.demo-catalogue {grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));margin-block:16px}
+.demo-card {background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.demo-card img {height:150px;width:100%;object-fit:cover;background:#f5ecda}
+.demo-card img[src$="ginger-koehler.jpg"] {object-fit:contain}
+.demo-card-body {padding:16px;display:grid;gap:10px}
+.demo-card h2 {font-family:var(--font-serif);font-size:24px;margin:0}
+.demo-category {font-size:12px;color:var(--muted)}
+.demo-field {display:grid;gap:6px;font-weight:600}
+.demo-field input,.demo-field select {border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--ink);min-width:0;font-size:16px}
+.demo-basket-line {display:grid;padding-top:10px;border-top:1px solid var(--line)}
+.demo-quantity,.demo-total {display:flex;justify-content:space-between;align-items:center}
+.demo-quantity button {min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:8px}
+.demo-review {background:var(--surface);padding:12px;border-radius:8px}
+.demo-slots {display:flex;gap:8px;flex-wrap:wrap}
+.demo-slots label {display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:10px;border-radius:8px;min-height:44px}
+@media(min-width:800px) {
+  .demo-shop {grid-template-columns:minmax(0,2fr) minmax(265px,1fr)}
+  .specimen-spread:has(.specimen-plate) {grid-template-columns:42% 1fr}
+}
+@media(max-width:767px) {
+  .botanical-home .hero-copy {padding-top:28px;padding-bottom:20px}
+  .botanical-home .hero-copy h1 {font-size:clamp(34px,9vw,55px);margin-block:12px}
+  .botanical-home .hero-copy > p {margin-bottom:12px}
+  .hero-destinations {gap:6px}
+  .hero-destinations button {font-size:12px;padding-inline:9px}
+}
+.demo-review h3 {scroll-margin-block:100px}

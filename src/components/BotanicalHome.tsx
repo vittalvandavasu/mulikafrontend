@@ -17,7 +17,7 @@ const needs = [
 ];
 
 /** Supply a local, licensed video source when the preparation film is ready. */
-export function PreparationHero({ onSearch, videoSrc }: { onSearch: (query: string) => void; videoSrc?: string }) {
+export function PreparationHero({ onSearch, navigate, videoSrc }: { onSearch: (query: string) => void; navigate?: (tab: string) => void; videoSrc?: string }) {
   const [query, setQuery] = useState('');
   const [playing, setPlaying] = useState(true);
   const reduced = useReducedMotion();
@@ -32,16 +32,21 @@ export function PreparationHero({ onSearch, videoSrc }: { onSearch: (query: stri
     {videoSrc && <video ref={video} className="hero-art" src={videoSrc} poster={artwork} muted loop playsInline aria-hidden="true"/>}
     <div className="hero-shade"/><div className="hero-seal" aria-hidden="true"><span>ROOTED IN</span><Leaf size={38} strokeWidth={1}/><span>TRADITION</span></div><div className="hero-image-label" aria-hidden="true"><span>01 / THE ART OF PREPARATION</span><span>Plant. Practice. Perspective.</span></div>
     <div className="hero-copy">
-      <span className="home-eyebrow">TELUGU BOTANICAL LIBRARY</span>
+      <span className="home-eyebrow">AYURVEDA KNOWLEDGE & MARKETPLACE</span>
       <h1 id="home-title">Know your herbs.<br/><em>Choose with confidence.</em></h1>
-      <p>Explore herbs, evidence and traditional preparations. Check shop and practitioner availability when you’re ready.</p>
+      <p>Explore herbs by name or topic, from botanical identity to source evidence.</p>
       <form className="home-search" role="search" onSubmit={event => { event.preventDefault(); if(query.trim()) onSearch(query.trim()); }}>
         <label className="sr-only" htmlFor="home-search-input">Search herbs, ailments and remedies</label>
         <Search size={22} aria-hidden="true"/>
-        <input id="home-search-input" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search herbs, ingredients or health topics…" required/>
+        <input id="home-search-input" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Herb, recipe or health topic" required/>
         <button type="submit" aria-label="Search Mulika"><span>Search</span><ArrowUpRight size={22}/></button>
       </form>
       <div className="hero-suggestions"><span>Try</span>{['Digestion','Sleep','Skin','Tulsi'].map(value => <button key={value} onClick={() => onSearch(value)}>{value}</button>)}</div>
+      {navigate && <nav className="hero-destinations" aria-label="What you can do">
+        <button onClick={() => navigate('recipes')}>Free recipes</button>
+        <button onClick={() => navigate('buy')}>Shop availability</button>
+        <button onClick={() => navigate('consult')}>Consultation</button>
+      </nav>}
     </div>
     {videoSrc && !reduced && <button className="hero-play" onClick={() => setPlaying(value => !value)} aria-label={playing ? 'Pause background film' : 'Play background film'}>{playing ? <Pause/> : <Play/>}</button>}
   </section>;
@@ -59,7 +64,7 @@ export function BotanicalHome({ navigate, onSearch, herbs, onHerb, onCustomize }
   const featured = ['Zingiber officinale', 'Ocimum', 'Azadirachta indica', 'Phyllanthus emblica']
     .map(name => herbs.find(herb => herb.botanical.includes(name))).filter((herb): herb is HerbMonograph => !!herb);
   return <div className="botanical-home">
-    <PreparationHero onSearch={onSearch}/>
+    <PreparationHero onSearch={onSearch} navigate={navigate}/>
     <section className="home-section home-paths" aria-label="Choose your path">
       {[
         { title:'Make it yourself', text:'Explore free preparation records, ingredients and safety information.', action:'Explore recipes', run:() => navigate('recipes'), tone:'sage' },
