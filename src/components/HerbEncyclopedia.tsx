@@ -1,3 +1,4 @@
+import { Specimen, BotanicalFacts } from './Specimen';
 import { ResearchPanel } from './ResearchPanel';
 import { HerbCatalogue } from './HerbCatalogue';
 import { useDialog } from '../hooks/useDialog';
@@ -33,6 +34,18 @@ export const HerbEncyclopedia: React.FC<HerbEncyclopediaProps> = ({
   onVoteUserRemedy
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [savedHerbIds,setSavedHerbIds] = useState<string[]>(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('mulika_saved_herbs') || '[]');
+      return Array.isArray(stored) ? stored.filter(value=>typeof value==='string') : [];
+    } catch { return []; }
+  });
+  const [savedOnly,setSavedOnly] = useState(false);
+  function saveHerb(id:string) {
+    const next = savedHerbIds.includes(id) ? savedHerbIds.filter(value=>value!==id) : [...savedHerbIds,id];
+    setSavedHerbIds(next);
+    try { localStorage.setItem('mulika_saved_herbs',JSON.stringify(next)); } catch {}
+  }
   const [selectedHerb, setSelectedHerb] = useState<HerbMonograph | null>(() => herbs.find(h => h.id === initialHerbId) || null);
   const dialogRef = useDialog(!!selectedHerb, () => setSelectedHerb(null));
 
@@ -216,6 +229,13 @@ export const HerbEncyclopedia: React.FC<HerbEncyclopediaProps> = ({
         </div>
       )}
 
+      <section className="dossier-identity" aria-label="My saved herbs">
+        <button className="more-records" aria-expanded={savedOnly} onClick={()=>setSavedOnly(!savedOnly)}>My saved herbs ({savedHerbIds.length})</button>
+        {savedOnly && <div className="button-row">{herbs.filter(item=>savedHerbIds.includes(item.id)).map(item=>
+          <button key={item.id} onClick={()=>setSelectedHerb(item)}>{englishHerbName(item)}</button>)}
+          {!savedHerbIds.length && <p>Save an herb profile to keep it here.</p>}
+        </div>}
+      </section>
       {/* Monograph Detail Modal */}
       {selectedHerb && (
         <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Herb profile" className="fixed inset-0 z-50 bg-[var(--canvas)]/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -246,11 +266,16 @@ export const HerbEncyclopedia: React.FC<HerbEncyclopediaProps> = ({
             </div>
 
             <div className="specimen-spread">
-              {/^Zingiber officinale(?: Roscoe)?$/i.test(selectedHerb.botanical.trim()) && <figure className="specimen-plate">
-                <img src="/images/ginger-koehler.jpg" alt="Botanical plate showing ginger leaves, flower spike and rhizome" width={640} height={854}/>
-                <figcaption>Ginger. Leaves, flower spike and rhizome illustrated by Franz Eugen Köhler. <a href="https://commons.wikimedia.org/wiki/File:Koeh-146-no_text.jpg" target="_blank" rel="noreferrer">Plate source</a></figcaption>
-              </figure>}
-              <section className="dossier-identity"><p className="eyebrow">IDENTITY / NAMES</p><dl>{[['English / common',englishHerbName(selectedHerb)],['Recorded name',selectedHerb.name],['Telugu',selectedHerb.telugu],['Sanskrit',selectedHerb.sanskrit],['Family',selectedHerb.family],['Other recorded names',selectedHerb.common_names?.join(' · ')]].filter(([,value]) => value).map(([label,value]) => <div key={label}><dt>{label}</dt><dd lang={label === 'Telugu' ? 'te' : undefined}>{value}</dd></div>)}</dl><p className="muted">Modern botanical identity is shown alongside the historical names. It does not establish which species every historical author intended.</p></section>
+              <Specimen herbId={selectedHerb.id}/>
+              <BotanicalFacts herb={selectedHerb}/>
+            </div>
+            <div className="dossier-research">
+              <p>{selectedHerb.description}</p>
+              <button className="more-records" aria-pressed={savedHerbIds.includes(selectedHerb.id)} onClick={()=>saveHerb(selectedHerb.id)}>
+                {savedHerbIds.includes(selectedHerb.id) ? 'Saved to My Library' : 'Save herb to My Library'}
+              </button>
+              {selectedHerb.contraindications.length > 0 && <details><summary>Read recorded safety considerations</summary><ul>{selectedHerb.contraindications.map((note,index)=><li key={index}>{note}</li>)}</ul></details>}
+              <ContextActions make={relatedHerbRecords(selectedHerb,entries).length > 0} entity={{kind:'herb',id:selectedHerb.id,label:englishHerbName(selectedHerb),recordIds:relatedHerbRecords(selectedHerb,entries).map(entry=>entry.id)}}/>
             </div>
             <div className="p-6"><BotanicalConfidenceBadge confidence={selectedHerb.botanical_confidence}/><div className="button-row"><button onClick={() => { onNavigateToCompare?.(selectedHerb.name); setSelectedHerb(null); }}>Compare sources</button></div><details><summary>Manuscript references ({herbRemedies.length})</summary>{herbRemedies.map(e => <button className="source-link" key={e.id} onClick={() => { onNavigateToSource?.(e.source_id,e.page,e.id); setSelectedHerb(null); }}>{e.source_short} · Page {e.page} · {e.ailment}</button>)}</details></div>
             {/* Dossier identity uses recorded fields only. */}
@@ -262,7 +287,7 @@ export const HerbEncyclopedia: React.FC<HerbEncyclopediaProps> = ({
               <p className="text-sm sm:text-base text-[var(--ink)] leading-relaxed">
                 {selectedHerb.description}
               </p>
-              <ContextActions make={relatedHerbRecords(selectedHerb,entries).length > 0} entity={{kind:'herb',id:selectedHerb.id,label:englishHerbName(selectedHerb),recordIds:relatedHerbRecords(selectedHerb,entries).map(entry=>entry.id)}}/>
+
 
               {/* Classical Ayurvedic Energetics Matrix (Dravyaguna) */}
               <div id="dossier-profile" className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)]">

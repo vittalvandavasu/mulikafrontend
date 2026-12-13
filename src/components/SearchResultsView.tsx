@@ -20,6 +20,7 @@ export function SafetyAlert({ text }: { text?: string }) {
   return <aside className="safety-alert"><AlertTriangle size={20}/><div><strong>{text ? 'Safety & context' : 'Safety information unavailable'}</strong><p>{text || 'Missing safety information does not confirm absence of risk.'}</p></div></aside>;
 }
 interface Props {
+  onOpenHerb?: (id:string)=>void;
   searchResult: SearchResult | null; loading: boolean; onSelectHerb: (name: string) => void;
   context?: AilmentContext; query?: string; topic?: string; onFollowup?: (question:string) => void; herbs?: HerbMonograph[]; entries?: AyurvedicEntry[];
   onSearch?: (query: string) => void; onOpenSubmitModal?: (name?: string) => void;
@@ -27,7 +28,7 @@ interface Props {
   onNavigateToCompare?: (name: string) => void; onSaveRecipe?: (entry: AyurvedicEntry) => void;
   isRecipeSaved?: (id: string) => boolean; onOpenConverter?: () => void;
 }
-export const SearchResultsView: React.FC<Props> = ({ searchResult, loading, query = '', topic = query, onFollowup, herbs = HERB_MONOGRAPHS, entries = MANUSCRIPT_ENTRIES, onNavigateToSource, onNavigateToCompare, onSaveRecipe, isRecipeSaved, onVoteUserRemedy }) => {
+export const SearchResultsView: React.FC<Props> = ({ onOpenHerb, searchResult, loading, query = '', topic = query, onFollowup, herbs = HERB_MONOGRAPHS, entries = MANUSCRIPT_ENTRIES, onNavigateToSource, onNavigateToCompare, onSaveRecipe, isRecipeSaved, onVoteUserRemedy }) => {
   const [evidence,setEvidence] = useState<AyurvedicEntry | null>(null);
   const [all,setAll] = useState(false);
   if(loading) return <div className="loading-state" role="status"><BookOpen/><h2>Searching Mulika’s sources…</h2><p>Looking for records in the indexed collection.</p><div className="loading-bar"/></div>;
@@ -39,7 +40,7 @@ export const SearchResultsView: React.FC<Props> = ({ searchResult, loading, quer
     requestAnimationFrame(() => document.getElementById('matched-preparations')?.focus());
   }}/>;
   const research = <ResearchPanel key={topic} query={topic}/>;
-  const catalogue=herbMatches.length > 0 && <section className="entity-matches"><h2>Herbs matching your search</h2>{herbMatches.map(herb => {const linked=relatedHerbRecords(herb,entries);return <article className="discovery-result" key={herb.id}><span className="eyebrow">HERB · BOTANICAL CATALOGUE</span><h3>{englishHerbName(herb)}</h3><p>{herb.description || `Recorded names and botanical identity: ${herb.botanical}`}</p><ContextActions make={linked.length > 0} entity={{kind:'herb',id:herb.id,label:englishHerbName(herb),recordIds:linked.map(entry=>entry.id)}}/><details><summary>Names and botanical identity</summary><p>{herb.botanical}</p><p lang="te">{herb.telugu}</p><p>{herb.sanskrit} · {herb.common_names.join(', ')}</p><p>Catalogue identity is separate from claim-level source verification.</p></details></article>;})}</section>;
+  const catalogue=herbMatches.length > 0 && <section className="entity-matches"><h2>Herbs matching your search</h2>{herbMatches.map(herb => {const linked=relatedHerbRecords(herb,entries);return <article className="discovery-result" key={herb.id}><span className="eyebrow">HERB · BOTANICAL CATALOGUE</span><h3>{englishHerbName(herb)}</h3><p>{herb.description || `Recorded names and botanical identity: ${herb.botanical}`}</p>{onOpenHerb && <button className="primary-button" onClick={()=>onOpenHerb(herb.id)}>Open herb profile</button>}<ContextActions make={linked.length > 0} entity={{kind:'herb',id:herb.id,label:englishHerbName(herb),recordIds:linked.map(entry=>entry.id)}}/><details><summary>Names and botanical identity</summary><p>{herb.botanical}</p><p lang="te">{herb.telugu}</p><p>{herb.sanskrit} · {herb.common_names.join(', ')}</p><p>Catalogue identity is separate from claim-level source verification.</p></details></article>;})}</section>;
   if(result.status === ThreeStateStatus.UNKNOWN || result.is_abstention || !result.status) return <div className="results-layout"><EvidenceBadge status={ThreeStateStatus.UNKNOWN}/>{conversation}{research}{catalogue}<section className="abstention" aria-live="polite"><ContextActions entity={{kind:'query',id:query,label:query || 'Your question',recordIds:[]}} make={false} buy={false}/><div className="button-row"><button onClick={() => document.getElementById('ask-input')?.focus()}>Try another spelling</button><a href="#herbs">Search a herb</a><a href="#ailments">Browse related topics</a><a href="#sources">Explore manuscripts <ArrowRight size={16}/></a></div></section></div>;
   const matches=result.manuscript_matches || result.topManuscriptMatches || [];
   return <div className="results-layout">

@@ -1,3 +1,4 @@
+import type { Recipe, IngredientProductMapping, PreparedFormulation } from '../lib/knowledge';
 import {useEffect, useRef, useState} from 'react';
 
 const items = [
@@ -8,7 +9,14 @@ const items = [
 const rupees = (value:number) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(value);
 const slots = ['10:30 am','2:00 pm','4:30 pm'];
 
-export default function DemoLab() {
+const mappings: IngredientProductMapping[] = [
+  {ingredientId:'mulika-p9-1:ingredient:0',productId:'ginger',skuIds:['ginger-0','ginger-1'],authorization:'demo-only'},
+];
+const preparedSample: PreparedFormulation = {
+  productId:'infusion', classification:'practitioner-authorized', ingredients:[],
+  availability:'unavailable', authorization:'required',
+};
+export default function DemoLab({recipe,onReturn}:{recipe?:Recipe;onReturn?:()=>void}) {
   const [area,setArea] = useState<'shop'|'consult'>('shop');
   const [category,setCategory] = useState('All');
   const [query,setQuery] = useState('');
@@ -38,6 +46,7 @@ export default function DemoLab() {
 
   return <section className="experience-page demo-lab">
     <p className="demo-banner">Development sandbox <span>Sample data · no transactions</span></p>
+    {onReturn && <button className="experience-back" onClick={onReturn}>Back to preparation</button>}
     <nav className="demo-switcher" aria-label="Sandbox journeys">
       <button aria-pressed={area==='shop'} onClick={()=>setArea('shop')}>Shop</button>
       <button aria-pressed={area==='consult'} onClick={()=>setArea('consult')}>Consultation</button>
@@ -63,16 +72,38 @@ export default function DemoLab() {
                       {item.packs.map((option,index)=><option key={option.size} value={index}>{option.size} · {rupees(option.price)}</option>)}
                     </select></label>
                     <button className="primary-button" onClick={()=>change(item.id+'-'+selected,1)}>Add to demo basket</button>
-                  </> : <p className="demo-category">Unavailable · review required</p>}
+                  </> : <dl className="prepared-sample">
+                    <dt>Classification</dt><dd>Practitioner-authorized example</dd>
+                    <dt>Availability</dt><dd>{preparedSample.availability}</dd>
+                    <dt>Authorization</dt><dd>{preparedSample.authorization}</dd>
+                    <dt>Ingredients, batch and partner</dt><dd>Not supplied</dd>
+                    <dt>Preparation date, expiry and storage</dt><dd>Not supplied</dd>
+                    <dt>Fulfillment</dt><dd>Unavailable</dd>
+                  </dl>}
                 </div>
               </article>;
             })}
           </div>
           {!items.some(item=>(category==='All'||category===item.category)&&item.name.toLowerCase().includes(query.trim().toLowerCase())) && <p role="status">No sample items match this filter.</p>}
-          <details className="demo-card demo-card-body">
+          {recipe && <section className="demo-card demo-card-body">
+            <h2>Ingredients from this record</h2>
+            <p>Demo packs are commercial sizes. The record supplies no basket quantity.</p>
+            {recipe.ingredients.map(ingredient=>{
+              const mapping=recipe.eligibility!=='restricted' && ingredient.herbId==='ginger'
+                ? mappings.find(link=>link.ingredientId===ingredient.id) : undefined;
+              return <div key={ingredient.id} className="demo-basket-line">
+                <strong>{ingredient.label}</strong>
+                {mapping ? mapping.skuIds.map(sku=>{
+                  const pack=items[0].packs[Number(sku.split('-').at(-1))];
+                  return <button key={sku} onClick={()=>change(sku,1)}>Add {pack.size} demo pack · {rupees(pack.price)}</button>;
+                }) : <span>No eligible demo mapping</span>}
+              </div>;
+            })}
+          </section>}
+          {!recipe && <details className="demo-card demo-card-body">
             <summary>Try an ingredient list</summary><p>A sample list with exact pack mappings. Review quantities in the basket. This list contains no preparation or dosage guidance.</p>
             <button onClick={()=>{change('ginger-0',1);change('leaf-0',1);}}>Add 2 sample ingredients</button>
-          </details>
+          </details>}
         </div>
         <aside className="demo-card demo-card-body" aria-label="Demo basket">
           <h2>Your demo basket</h2>

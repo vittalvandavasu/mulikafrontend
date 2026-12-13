@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { recipeRecord } from './lib/knowledge';
 import { PreparationLibrary } from './components/PreparationLibrary';
 import { resolveFollowup, searchTerms } from './lib/searchUnderstanding';
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
@@ -45,6 +46,7 @@ import { GLOSSARY_TERMS, MEASUREMENT_UNITS, ANTIDOTE_ENTRIES, SHODHANAM_ENTRIES 
 import { INITIAL_USER_REMEDIES } from './data/userRemedies';
 
 export function App() {
+  const [demoRecord,setDemoRecord] = useState<string>();
   const [ingredientReturn,setIngredientReturn] = useState(false);
   const [selectedHerbId, setSelectedHerbId] = useState<string | undefined>();
   const [selectedAilmentId, setSelectedAilmentId] = useState<string | undefined>();
@@ -383,6 +385,7 @@ export function App() {
     handleTabChange(journey);
   };
   const currentJourneyContext: JourneyContext = journeyContext || {entity:{kind:'query',id:selectedQuery,label:selectedQuery || 'Start with your question',recordIds:(searchResult?.manuscript_matches || searchResult?.topManuscriptMatches || []).map(entry=>entry.id)},query:selectedQuery,demographics:submittedContext,returnTab:'search'};
+  const demoEntry = DemoLab ? entries.find(entry=>entry.id===demoRecord) : undefined;
   const herbOptions = herbs.map(h => h.name);
   return (
     <ExperienceContext.Provider value={{open:openJourney}}><div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] flex flex-col font-sans selection:bg-[#D4AF37] selection:text-[#0B130E]">
@@ -401,15 +404,15 @@ export function App() {
         {!['home','search','make','buy','consult','recipes','demo'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
         {actionError && <div role="alert" className="error-state">{actionError}<button onClick={() => setActionError(null)}>Dismiss</button></div>}
         {activeTab === 'home' && <BotanicalHome navigate={handleTabChange} onSearch={handleSearch} herbs={herbs} onHerb={id => { setSelectedHerbId(id); handleTabChange('herbs'); }} onCustomize={() => { setSearchContext(context => ({...context, enabled:true})); handleTabChange('search'); }}/>}
-        {['make','buy','consult'].includes(activeTab) && <ExperiencePage key={activeTab+currentJourneyContext.entity.id} journey={activeTab as Journey} context={currentJourneyContext} entries={entries} herbs={herbs} back={() => handleTabChange(currentJourneyContext.returnTab)} source={entry => handleNavigateToSource(entry.source_id,entry.page,entry.id)} herb={id => {setIngredientReturn(true);setSelectedHerbId(id);handleTabChange('herbs');}} move={(journey,ingredient) => {setJourneyContext({...currentJourneyContext,ingredient});handleTabChange(journey);}}/>}
+        {['make','buy','consult'].includes(activeTab) && <ExperiencePage saved={isRecipeSaved} save={handleSaveRecipe} onRelated={entry=>setJourneyContext({...currentJourneyContext,entity:{kind:"formulation",id:entry.id,label:entry.herb,recordIds:[entry.id]}})} demo={DemoLab ? id=>{setDemoRecord(id);handleTabChange("demo");}:undefined} key={activeTab+currentJourneyContext.entity.id} journey={activeTab as Journey} context={currentJourneyContext} entries={entries} herbs={herbs} back={() => handleTabChange(currentJourneyContext.returnTab)} source={entry => handleNavigateToSource(entry.source_id,entry.page,entry.id)} herb={id => {setIngredientReturn(true);setSelectedHerbId(id);handleTabChange('herbs');}} move={(journey,ingredient) => {setJourneyContext({...currentJourneyContext,ingredient});handleTabChange(journey);}}/>}
         {activeTab === 'herbs' && ingredientReturn && <div className="experience-page"><button onClick={() => {
           setIngredientReturn(false);
           handleTabChange('make');
         }}>Back to preparation</button></div>}
-        {activeTab === 'recipes' && <PreparationLibrary entries={entries} onOpen={entry =>
+        {(activeTab === 'recipes' || journeyContext?.returnTab === 'recipes') && <div hidden={activeTab !== 'recipes'}><PreparationLibrary entries={entries} herbs={herbs} saved={isRecipeSaved} onSave={handleSaveRecipe} onOpen={entry =>
           openJourney('make', {kind:'formulation', id:entry.id, label:entry.herb, recordIds:[entry.id]})
-        }/>}
-        {activeTab === 'demo' && DemoLab && <Suspense fallback={<p role="status">Opening demo…</p>}><DemoLab/></Suspense>}
+        }/></div>}
+        {activeTab === 'demo' && DemoLab && <Suspense fallback={<p role="status">Opening demo…</p>}><DemoLab recipe={demoEntry ? recipeRecord(demoEntry,herbs):undefined} onReturn={demoRecord ? ()=>handleTabChange("make"):undefined}/></Suspense>}
         {activeTab === 'index' && <CodexIndex navigate={handleTabChange} entriesCount={entries.length} herbsCount={herbs.length}/>}
         {activeTab === 'search' && (
           <div className="space-y-6">
@@ -439,6 +442,7 @@ export function App() {
               <SearchResultsView
                 context={submittedContext}
                 key={submittedQuery}
+                onOpenHerb={id=>{setSelectedHerbId(id);handleTabChange("herbs");}}
                 query={submittedQuery}
                 topic={submittedTopic}
                 onFollowup={question=>void handleSearch(question,true)}

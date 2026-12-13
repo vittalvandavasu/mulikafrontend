@@ -1,3 +1,4 @@
+import { RecipeDetail } from './RecipeDetail';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ShoppingBag } from 'lucide-react';
 import { AyurvedicEntry, HerbMonograph } from '../types';
@@ -6,8 +7,9 @@ import { SearchContext } from './SearchContext';
 import { VerificationBadge } from './ProvenanceDrawer';
 import { englishHerbName } from '../lib/herbNames';
 
-export function ExperiencePage({ journey, context, entries, herbs, back, source, herb, move }: {
+export function ExperiencePage({ journey, context, entries, herbs, back, source, herb, move, saved, save, onRelated, demo }: {
   journey: Journey; context: JourneyContext; entries: AyurvedicEntry[]; herbs: HerbMonograph[];
+  saved: (id:string)=>boolean; save:(entry:AyurvedicEntry)=>void; onRelated:(entry:AyurvedicEntry)=>void; demo?:(entryId:string)=>void;
   back: () => void; source: (entry: AyurvedicEntry) => void; herb: (id: string) => void; move: (journey: Journey, ingredient?: string) => void;
 }) {
   const [products,setProducts] = useState<ServiceResult<Product> | null>(null);
@@ -36,7 +38,9 @@ export function ExperiencePage({ journey, context, entries, herbs, back, source,
     {journey === 'make' && <>
       <p className="experience-notice">Explore historical preparations and their documented ingredients. A source mention does not establish suitability for home preparation or personal use.</p>
       {!records.length && <div className="experience-empty"><BookOpen/><h2>Find a preparation first.</h2><p>{context.entity.kind === 'query' ? 'Search for a herb or preparation, then choose Make Yourself from a supported record.' : 'No linked preparations are available for this selection in the current corpus.'}</p><button className="primary-button" onClick={back}>Return to discovery</button><button onClick={() => move('consult')}>Ask about professional guidance</button></div>}
-      <div className="preparation-records">{records.map(entry => <article key={entry.id}><h2>{englishHerbName(entry)}</h2><p>{entry.preparation_type} · Recorded for {entry.ailment}</p><VerificationBadge status={entry.verification_status}/><p className="record-safety">Source safety label: {entry.safety_rating || 'Not stated'}</p><p className="record-preparation">Historical reference. Self-preparation eligibility has not been reviewed. Open the original source for the full record.</p><h3>Documented ingredients</h3>{entry.ingredients_structured?.length ? <ul className="documented-ingredients">{entry.ingredients_structured.map((name,i) => {const linked=ingredientHerb(name,herbs);return <li key={name+i}><span>{name}</span>{linked && <button onClick={() => herb(linked.id)}>View herb</button>}</li>;})}</ul> : <p>Structured ingredient information is not available. The original source text remains accessible below.</p>}<div className="button-row"><button className="primary-button" onClick={() => source(entry)}>View source <BookOpen size={16}/></button><button onClick={() => move('consult')}>Consult a Physician</button></div></article>)}</div>
+      <div className="preparation-records">{records.map(entry=><RecipeDetail key={entry.id}
+        entry={entry} entries={entries} herbs={herbs} saved={saved(entry.id)} onSave={()=>save(entry)}
+        onSource={()=>source(entry)} onHerb={herb} onConsult={()=>move('consult')} onRelated={onRelated} onDemo={demo}/>)}</div>
     </>}
     {error && <div className="error-state" role="alert"><p>{error}</p><button onClick={() => setRetry(value=>value+1)}>Retry</button></div>}
     {journey === 'buy' && !error && <>

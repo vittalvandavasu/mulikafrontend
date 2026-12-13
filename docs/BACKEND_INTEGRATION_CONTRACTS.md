@@ -12,3 +12,7 @@
 | Community and profile | Existing community and saved-record features | Moderation and account authorization before adding shared personal or sensitive content. |
 
 Sandbox state is in memory and only available in development. It uses generic sample inventory and times. No fixtures are imported by production. Free-text search history is session-only. Consumers retain access to source records when services are unavailable.
+
+## Phase C gaps
+
+The frontend defines separate recipe, review, product variant, ingredient mapping, inventory, serviceability, cart and prepared-formulation contracts. Before enabling transactions, providers must supply durable mapping IDs, real variants and stock, verified authorization and fulfillment, and enforce checkout restrictions server-side. No archival record has been promoted to consumer eligibility.
