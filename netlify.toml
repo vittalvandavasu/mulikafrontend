@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build:frontend"
+  publish = "dist"
+
+[context.deploy-preview]
+  command = "npm run build:staging"
+
+[context.branch-deploy]
+  command = "npm run build:staging"

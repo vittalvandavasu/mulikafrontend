@@ -219,3 +219,6 @@
 .ops-console,.demo-basket-line {overflow-wrap:anywhere}
 .pin-examples {display:block;margin-bottom:8px}
 #demo-basket {scroll-margin-top:110px}
+.staging-notice {margin:12px auto;width:min(calc(100% - 24px),1120px)}
+.staging-notice p {margin:6px 0;font-size:13px}
+.staging-notice a {color:inherit;text-decoration:underline}
