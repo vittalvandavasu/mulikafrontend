@@ -28,6 +28,7 @@ import { Navbar } from './components/Navbar';
 import { AilmentContext, EMPTY_CONTEXT, SearchContextSummary } from './components/SearchContext';
 import { SearchHero } from './components/SearchHero';
 import { SearchResultsView } from './components/SearchResultsView';
+const ProfessionalConsole = import.meta.env.DEV ? lazy(() => import('./dev/ProfessionalConsole')) : null;
 const Operations = import.meta.env.DEV ? lazy(() => import('./dev/Operations')) : null;
 const DemoLab = import.meta.env.DEV ? lazy(() => import('./components/DemoLab')) : null;
 const ManuscriptReader = lazy(() => import('./components/ManuscriptReader').then(m => ({ default: m.ManuscriptReader }))); 
@@ -135,7 +136,7 @@ export function App() {
           initialCompareHerb: compareHerb
         });
         setActiveTab('codex');
-      } else if ((tab === 'demo' && DemoLab) || (tab === 'ops' && Operations) || ['recipes', 'home', 'make', 'buy', 'consult', 'index', 'az', 'taxonomy', 'search', 'herbs', 'ailments', 'glossary', 'community', 'sources'].includes(tab)) {
+      } else if ((tab === 'demo' && DemoLab) || (tab === 'ops' && Operations) || (tab === 'professional' && ProfessionalConsole) || ['recipes', 'home', 'make', 'buy', 'consult', 'index', 'az', 'taxonomy', 'search', 'herbs', 'ailments', 'glossary', 'community', 'sources'].includes(tab)) {
         setActiveTab(tab);
       }
     } catch (e) {
@@ -402,9 +403,10 @@ export function App() {
       />
 
       <main id="main-content" tabIndex={-1} className="flex-1 pb-24 lg:pb-16">
-        {!['home','search','make','buy','consult','recipes','demo','ops'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
+        {!['home','search','make','buy','consult','recipes','demo','ops','professional'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
         {actionError && <div role="alert" className="error-state">{actionError}<button onClick={() => setActionError(null)}>Dismiss</button></div>}
         {activeTab === 'home' && <BotanicalHome navigate={handleTabChange} onSearch={handleSearch} herbs={herbs} onHerb={id => { setSelectedHerbId(id); handleTabChange('herbs'); }} onCustomize={() => { setSearchContext(context => ({...context, enabled:true})); handleTabChange('search'); }}/>}
+        {activeTab === 'consult' && DemoLab && <div className="experience-page"><a className="primary-button" href="#demo?area=consult">Explore fictional practitioners</a></div>}
         {['make','buy','consult'].includes(activeTab) && <ExperiencePage saved={isRecipeSaved} save={handleSaveRecipe} onRelated={entry=>setJourneyContext({...currentJourneyContext,entity:{kind:"formulation",id:entry.id,label:entry.herb,recordIds:[entry.id]}})} demo={DemoLab ? id=>{setDemoRecord(id);handleTabChange("demo");}:undefined} key={activeTab+currentJourneyContext.entity.id} journey={activeTab as Journey} context={currentJourneyContext} entries={entries} herbs={herbs} back={() => handleTabChange(currentJourneyContext.returnTab)} source={entry => handleNavigateToSource(entry.source_id,entry.page,entry.id)} herb={id => {setIngredientReturn(true);setSelectedHerbId(id);handleTabChange('herbs');}} move={(journey,ingredient) => {setJourneyContext({...currentJourneyContext,ingredient});handleTabChange(journey);}}/>}
         {activeTab === 'herbs' && ingredientReturn && <div className="experience-page"><button onClick={() => {
           setIngredientReturn(false);
@@ -414,6 +416,7 @@ export function App() {
           openJourney('make', {kind:'formulation', id:entry.id, label:entry.herb, recordIds:[entry.id]})
         }/></div>}
         {activeTab === 'demo' && DemoLab && <Suspense fallback={<p role="status">Opening demo…</p>}><DemoLab onHerb={id=>{setSelectedHerbId(id);handleTabChange("herbs");}} recipe={demoEntry ? recipeRecord(demoEntry,herbs):undefined} onReturn={demoRecord ? ()=>handleTabChange("make"):undefined}/></Suspense>}
+        {activeTab === 'professional' && ProfessionalConsole && <Suspense fallback={<p role="status">Opening workspace…</p>}><ProfessionalConsole/></Suspense>}
         {activeTab === 'ops' && Operations && <Suspense fallback={<p role="status">Opening console…</p>}><Operations entries={entries}/></Suspense>}
         {activeTab === 'index' && <CodexIndex navigate={handleTabChange} entriesCount={entries.length} herbsCount={herbs.length}/>}
         {activeTab === 'search' && (

@@ -1,3 +1,4 @@
+import {PractitionerVerification} from './PractitionerVerification';
 import {useState} from 'react';
 import type {FormEvent} from 'react';
 import type {AyurvedicEntry} from '../types';
@@ -5,7 +6,7 @@ import type {CatalogueProduct,Category} from '../lib/commerce';
 import {canTransition,stockFor} from '../lib/commerce';
 import {updateCommerce,useLocalCommerce} from './localCommerce';
 
-const sections=['Overview','Catalog','Inventory','Orders','Content review'] as const;
+const sections=['Overview','Catalog','Inventory','Orders','Content review','Practitioner verification'] as const;
 const categories:Category[]=['Fresh herbs','Dried herbs','Roots and bark','Seeds','Spices','Powders','Oils','Herbal infusions','Preparation kits','Reviewed formulations','Authorized preparations'];
 export default function Operations({entries}:{entries:AyurvedicEntry[]}) {
   const data=useLocalCommerce();
@@ -111,6 +112,7 @@ export default function Operations({entries}:{entries:AyurvedicEntry[]}) {
             orders:current.orders.map(item=>item.id===order.id?{...item,status:'cancelled'}:item)}))}>Cancel demo order</button>}
         </article>)}
       </>}
+      {tab==='Practitioner verification' && <PractitionerVerification/>}
       {tab==='Content review' && <>
         <p>Record separate review dimensions. This audit does not change canonical records or authorize ordering.</p>
         <form className="ops-form" onSubmit={event=>{
