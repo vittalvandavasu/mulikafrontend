@@ -209,3 +209,13 @@
 .prepared-sample dd {margin:0 0 6px}
 .specimen-plate summary {min-height:44px;padding-top:10px}
 .recipe-filter-panel summary {cursor:pointer;min-height:44px;padding-block:10px}
+.ops-content {margin-block:20px}
+.ops-form,.ops-overview,.market-filters {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end}
+.ops-form {padding-block:14px;border-bottom:1px solid var(--line)}
+.ops-form label,.ops-form select {min-width:0;max-width:100%}
+.ops-form input[type=checkbox],.market-filters input[type=checkbox] {margin-right:6px}
+.ops-overview div {border:1px solid var(--line);border-radius:8px;padding:12px}
+.ops-overview dd {margin:0;font-weight:700}
+.ops-console,.demo-basket-line {overflow-wrap:anywhere}
+.pin-examples {display:block;margin-bottom:8px}
+#demo-basket {scroll-margin-top:110px}

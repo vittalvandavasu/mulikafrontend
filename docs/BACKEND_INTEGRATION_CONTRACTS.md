@@ -16,3 +16,19 @@ Sandbox state is in memory and only available in development. It uses generic sa
 ## Phase C gaps
 
 The frontend defines separate recipe, review, product variant, ingredient mapping, inventory, serviceability, cart and prepared-formulation contracts. Before enabling transactions, providers must supply durable mapping IDs, real variants and stock, verified authorization and fulfillment, and enforce checkout restrictions server-side. No archival record has been promoted to consumer eligibility.
+
+## Phase D provider boundaries
+
+The current Express server handles search, entries, herbs, ailments, glossary and community. There are no repository-backed catalog, inventory, checkout, payment, order or operations endpoints. Original AI Studio capabilities are unverified. Existing Express routes can later host authorized adapters without replacing knowledge retrieval.
+
+| Capability | Request and response | Authoritative owner and failure handling |
+| --- | --- | --- |
+| Catalog, pricing, inventory | Read products, INR minor-unit prices, SKU, supplier, location, stock and batch snapshot | Catalog and inventory providers. Retry transient read failures with bounded backoff. Unknown stock must disable purchases. |
+| Serviceability | Six-digit PIN resolution to a zone and permitted fulfillment methods | Delivery provider. Unknown and unserviceable are separate. Never infer coverage from format. |
+| Cart and checkout | SKU, integer pack quantity, observed unit price, selected address and method in. Validated total, expiry and quote ID out. | Authenticated server quote. Return conflicts for changes. Retry only after reviewing updated lines and quote. |
+| Payment | Session ID, idempotency key and allowed payment method in. Provider redirect out. | Hosted processor. Verify redirects and signed callbacks. Never accept frontend success as payment confirmation. |
+| Orders and fulfillment | Authorized order ID to lines and status. Mutations use expected version and idempotency key. | Checkout and fulfillment providers control transitions. Read retry is safe. Mutations replay by key. |
+| Formulation eligibility | Exact formulation, authorization and approved partner IDs | Scoped practitioner and partner systems check expiry, policy and consent. Fail closed on missing information. |
+| Operations | Validated catalog, inventory, exception and review changes | Role and location scoped server access, optimistic version checks and append-only audit. |
+
+The local development provider implements catalog, PIN lookup, basket quote and demo order lookup. Payment is explicitly unavailable. It uses fixed sample addresses and fulfillment options. Production remains unavailable and excludes operations and all fixtures.
