@@ -705,6 +705,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs font-mono text-[var(--muted)] uppercase hidden sm:inline">Category:</span>
               <select
+                aria-label="Category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="w-full sm:w-auto px-3 py-2 rounded-lg bg-[var(--canvas)] border border-[var(--line)] text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--line)] min-h-[44px]"

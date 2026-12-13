@@ -30,11 +30,11 @@ const server = http.createServer((req,res) => {
   };
   try {
     await go('#herbs');
-    await page.getByRole('button',{name:'Enlarge editorial image'}).click();
+    await page.getByRole('button',{name:'View image'}).click();
     await page.getByRole('dialog',{name:'Botanical imagery'}).waitFor();
     await page.locator('.image-viewer figure img').evaluate(image => image.decode());
     await page.keyboard.press('Escape');
-    assert(await page.getByRole('button',{name:'Enlarge editorial image'}).evaluate(el => el === document.activeElement));
+    assert(await page.getByRole('button',{name:'View image'}).evaluate(el => el === document.activeElement));
     await go('');
     await page.locator('#home-search-input').fill('Ginger');
     await page.getByRole('button',{name:'Search Mulika',exact:true}).click();

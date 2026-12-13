@@ -30,7 +30,7 @@ export function BotanicalBanner({ page, compact = false }: { page: string; compa
     </picture>
     <div className="botanical-banner-copy"><span>{scene.note}</span><p>{scene.caption}</p></div>
     <span className="botanical-banner-credit">Illustrative imagery</span>
-    <button className="botanical-expand" onClick={() => setExpanded(true)} aria-label="Enlarge editorial image"><Expand size={17}/><span>View image</span></button>
+    <button className="botanical-expand" onClick={() => setExpanded(true)} aria-label="View image"><Expand size={17}/><span>View image</span></button>
   </div>
   {expanded && <Sheet title="Botanical imagery" onClose={() => setExpanded(false)} className="image-viewer"><figure><img src={`/images/${scene.image}.${original ? 'png' : 'webp'}`} alt={scene.image === 'garden' ? 'Illustrative leafy garden with a sunlit path and pool' : scene.image === 'infusion' ? 'Illustrative amber bottle, ceramic bowl and herbs on linen' : scene.image === 'reading' ? 'Illustrative blank notebook and botanical materials on a wooden table' : 'Illustrative hands preparing herbs with a stone mortar'}/><figcaption>{scene.caption} <span>Generated editorial artwork.</span></figcaption></figure></Sheet>}
   </>;

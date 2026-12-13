@@ -152,7 +152,7 @@ export const CrossSourceComparatorView: React.FC<CrossSourceComparatorViewProps>
                   <div className="flex items-center gap-1.5">
                     <span className="font-serif text-xs font-bold">{g.canonicalEntity}</span>
                     {g.vernacularNames[0] && (
-                      <span className={`text-[10px] ${isSelected ? 'text-[#0B130E]/70' : 'text-[var(--accent)]'}`}>
+                      <span className={`text-[10px] ${isSelected ? 'text-[#0B130E]' : 'text-[var(--accent)]'}`}>
                         {g.vernacularNames[0]}
                       </span>
                     )}
@@ -222,8 +222,8 @@ export const CrossSourceComparatorView: React.FC<CrossSourceComparatorViewProps>
               </span>
               
               {activeGroup.isBotanicallyAmbiguous ? (
-                <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 text-xs text-amber-200 space-y-2">
-                  <div className="flex items-center gap-2 font-semibold text-amber-300">
+                <div className="p-3.5 rounded-xl bg-[var(--warning)] border border-[var(--line)] text-xs text-[var(--warning-ink)] space-y-2">
+                  <div className="flex items-center gap-2 font-semibold">
                     <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
                     <span>Botanical Homonym / Multi-Candidate Precaution</span>
                   </div>

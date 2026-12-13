@@ -328,7 +328,7 @@ export const ManuscriptReader: React.FC<ManuscriptReaderProps> = ({
                       <p className="text-xs text-[#5E513D]">{currentBook.title} — {currentBook.author}</p>
                     </div>
                     <div className="text-right">
-                      <span className="inline-block bg-[var(--surface)] text-[#FBF8EE] font-mono text-xs px-3 py-1 rounded font-bold">
+                      <span className="inline-block bg-[var(--surface)] text-[var(--ink)] font-mono text-xs px-3 py-1 rounded font-bold">
                         పుట {activePage} (Page {activePage})
                       </span>
                     </div>
@@ -402,7 +402,7 @@ export const ManuscriptReader: React.FC<ManuscriptReaderProps> = ({
 
                             {/* Cross-Source Treatise Comparison Quick-Link */}
                             <div className="pt-2 border-t border-[#D5C9AE]/60 flex items-center justify-between text-xs">
-                              <span className="text-[10px] font-mono text-[#7C5A20]/80">Mulika Collation</span>
+                              <span className="text-[10px] font-mono text-[#7C5A20]">Mulika Collation</span>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();

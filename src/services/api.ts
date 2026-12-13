@@ -23,7 +23,11 @@ export function searchBundledCorpus(query: string, bookFilter: string, categoryF
   return { query_understood_as: `Source-record search for "${query}"`, status: validation.recommendedStatus, status_detail: validation.statusDetail, status_explanation: validation.recommendedStatus === ThreeStateStatus.SUPPORTED ? 'The matching historical records have been checked against their folios.' : 'See each record for its individual collation status.', verification_disclosure: validation.verificationDisclosure, manuscript_summary: `The indexed Telugu treatises record these page-cited formulations:\n${citations}`, modern_crossref: '', safety_note: 'Contemporary safety review is pending. These historical records do not establish clinical effectiveness or suitability for self-preparation.', pathya_guidance: [], topManuscriptMatches: citedMatches, manuscript_matches: citedMatches, claims: validation.validatedClaims, is_abstention: false, post_validation_passed: true };
 }
 
-export async function searchLibrary(query: string, bookFilter: string, categoryFilter: string, signal?: AbortSignal): Promise<SearchResult> {
+export async function searchLibrary(query: string, bookFilter: string, categoryFilter: string, options: { signal?: AbortSignal; staticHost?: boolean } = {}): Promise<SearchResult> {
+  const { signal, staticHost } = options;
+  signal?.throwIfAborted();
+  if (staticHost) return searchBundledCorpus(query, bookFilter, categoryFilter);
+
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal?.addEventListener('abort',abort,{once:true});

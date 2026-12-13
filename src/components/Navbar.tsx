@@ -30,8 +30,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, savedCo
     return ()=>{window.removeEventListener('hashchange',close);window.removeEventListener('popstate',close);};
   },[]);
   const current = destinations.find(item => item.id === activeTab)?.label || ({demo:'Staging demonstrations',ops:'Operations',professional:'Professional workspace'} as Record<string,string>)[activeTab] || 'Library';
-  return <><a className="skip-link" href="#main-content">Skip to content</a><header className="topbar codex-topbar"><div className="nav-inner">
-    <button className="brand" onClick={() => go('home')} aria-label="Mulika home"><MulikaMark/><span>mulika<span className="brand-sub">THE BOTANICAL CODEX</span></span></button>
+  return <><a className="skip-link" href="#main-content" onClick={event => {
+    const main = document.getElementById("main-content");
+    if (!main) return;
+    event.preventDefault();
+    main.focus();
+  }}>Skip to content</a><header className="topbar codex-topbar"><div className="nav-inner">
+    <button className="brand" onClick={() => go('home')}><MulikaMark/><span>mulika<span className="brand-sub"> THE BOTANICAL CODEX</span></span></button>
     <nav className="desktop-nav" aria-label="Primary">{[['search','Discover'],['herbs','Herbs'],['recipes','Recipes'],['sources','Library']].map(([id,label]) => <button key={id} onClick={() => go(id)} aria-current={activeTab === id ? 'page' : undefined}>{label}</button>)}</nav>
     <div className="nav-actions"><button className="icon-button desktop-only" onClick={onOpenSavedRemedies} aria-label={`Saved records (${savedCount})`}><Bookmark size={19}/></button><button className="codex-menu-trigger" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={20}/><span>Menu</span><kbd className="desktop-only">⌘ / Ctrl K</kbd></button></div>
   </div></header>

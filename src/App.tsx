@@ -29,6 +29,7 @@ import { AilmentContext, EMPTY_CONTEXT, SearchContextSummary } from './component
 import { SearchHero } from './components/SearchHero';
 import { SearchResultsView } from './components/SearchResultsView';
 const staging = import.meta.env.MODE === 'staging' && import.meta.env.VITE_MULIKA_STAGING === 'true';
+const usesStaticCorpus = import.meta.env.VITE_MULIKA_STATIC_HOST === 'true';
 const internalTools = import.meta.env.DEV;
 const ProfessionalConsole = internalTools ? lazy(() => import('./dev/ProfessionalConsole')) : null;
 const Operations = internalTools ? lazy(() => import('./dev/Operations')) : null;
@@ -172,8 +173,9 @@ export function App() {
     }
   };
 
-  // Fetch all initial metadata from server
+  // Express can supply updated records. Static builds already have the catalogue.
   useEffect(() => {
+    if (usesStaticCorpus) return;
     // 1. Fetch entries
     fetch('/api/entries')
       .then(res => res.json())
@@ -245,7 +247,7 @@ export function App() {
     setSubmittedContext({ ...searchContext });
     setQuery(searchQuery);
     try {
-      const result = await searchLibrary(retrievalQuery, bookFilter, categoryFilter, controller.signal);
+      const result = await searchLibrary(retrievalQuery, bookFilter, categoryFilter, { signal: controller.signal, staticHost: usesStaticCorpus });
       if (!controller.signal.aborted) {
         setSearchResult(result);
         setSearchTurns(turns => [...turns.slice(-5),{question:searchQuery.trim(),topic,result,context:{...searchContext},book:bookFilter,category:categoryFilter}]);
