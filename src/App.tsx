@@ -29,16 +29,16 @@ import { AilmentContext, EMPTY_CONTEXT, SearchContextSummary } from './component
 import { SearchHero } from './components/SearchHero';
 import { SearchResultsView } from './components/SearchResultsView';
 const staging = import.meta.env.MODE === 'staging' && import.meta.env.VITE_MULIKA_STAGING === 'true';
-const internalTools = import.meta.env.DEV || (staging && import.meta.env.VITE_MULIKA_PROTECTED_STAGING === 'true');
+const internalTools = import.meta.env.DEV;
 const ProfessionalConsole = internalTools ? lazy(() => import('./dev/ProfessionalConsole')) : null;
 const Operations = internalTools ? lazy(() => import('./dev/Operations')) : null;
 const DemoLab = import.meta.env.DEV || staging ? lazy(() => import('./components/DemoLab')) : null;
 const ManuscriptReader = lazy(() => import('./components/ManuscriptReader').then(m => ({ default: m.ManuscriptReader }))); 
-import { HerbEncyclopedia } from './components/HerbEncyclopedia';
-import { AilmentDirectory } from './components/AilmentDirectory';
-import { GlossaryAndTools } from './components/GlossaryAndTools';
-import { CommunityForum } from './components/CommunityForum';
-import { SourcesSection } from './components/SourcesSection';
+const HerbEncyclopedia = lazy(() => import('./components/HerbEncyclopedia').then(m => ({default:m.HerbEncyclopedia})));
+const AilmentDirectory = lazy(() => import('./components/AilmentDirectory').then(m => ({default:m.AilmentDirectory})));
+const GlossaryAndTools = lazy(() => import('./components/GlossaryAndTools').then(m => ({default:m.GlossaryAndTools})));
+const CommunityForum = lazy(() => import('./components/CommunityForum').then(m => ({default:m.CommunityForum})));
+const SourcesSection = lazy(() => import('./components/SourcesSection').then(m => ({default:m.SourcesSection})));
 import { SubmitRemedyModal } from './components/SubmitRemedyModal';
 import { SystemArchitectureModal } from './components/SystemArchitectureModal';
 import { SavedRemediesDrawer } from './components/SavedRemediesDrawer';
@@ -406,12 +406,13 @@ export function App() {
 
       {staging && <aside className="demo-banner staging-notice" aria-label="Staging preview">
         <strong>MULIKA 2.0 — STAGING PREVIEW</strong>
-        <p>Products, inventory, practitioners and bookings are demonstration fixtures. Payments are disabled. Formulations are unavailable for real fulfillment. Do not enter real medical information.</p>
+        <p>Sample stock and bookings. No payments or fulfillment. Use fictional health details only.</p>
         <nav className="button-row" aria-label="Staging journeys">
           <a href="#demo">Demo marketplace and basket</a><a href="#demo?area=consult">Demo consultations</a>
           {internalTools && <><a href="#professional">Professional Console</a><a href="#ops">Operations Console</a></>}
         </nav>
       </aside>}
+      <Suspense fallback={<p role="status">Opening library…</p>}>
       <main id="main-content" tabIndex={-1} className="flex-1 pb-24 lg:pb-16">
         {!['home','search','make','buy','consult','recipes','demo','ops','professional'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
         {actionError && <div role="alert" className="error-state">{actionError}<button onClick={() => setActionError(null)}>Dismiss</button></div>}
@@ -450,6 +451,7 @@ export function App() {
               onOpenConverter={() => setIsDosageConverterOpen(true)}
             />
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <p className="sr-only" role="status" aria-atomic="true">{loading ? 'Searching Mulika’s sources.' : searchResult ? searchResult.is_abstention ? 'Search complete. No sufficiently direct manuscript match.' : `Search complete. ${(searchResult.manuscript_matches || searchResult.topManuscriptMatches || []).length} source records for ${submittedQuery}.` : ''}</p>
               {searchError && <div className="error-state" role="alert"><h2>We couldn’t reach the Mulika library.</h2><p>No answer has been generated. {searchError}</p><button className="primary-button" onClick={() => handleSearch(query)}>Retry search</button></div>}
               {!searchResult && !loading && !searchError && <DiscoveryPaths navigate={handleTabChange} search={handleSearch} savedCount={savedRemedies.length} openSaved={() => setIsSavedDrawerOpen(true)}/>}
               {searchTurns.length>1 && <nav className="conversation-history" aria-label="Questions in this session"><span>Your questions</span>{searchTurns.map((turn,index)=><button key={index} aria-current={turn.question===submittedQuery && turn.topic===submittedTopic ? 'step' : undefined} onClick={()=>{searchController.current?.abort();setLoading(false);setSearchError(null);setJourneyContext(null);setQuery(turn.question);setSubmittedQuery(turn.question);setSubmittedTopic(turn.topic);setSearchResult(turn.result);setSubmittedContext(turn.context);setSearchContext(turn.context);setBookFilter(turn.book);setCategoryFilter(turn.category);}}>{turn.question}</button>)}</nav>}
@@ -476,7 +478,7 @@ export function App() {
                 onOpenSubmitModal={(condition) => {
                   handleOpenSubmitModal(undefined, condition, undefined);
                 }}
-                onVoteUserRemedy={handleVoteUserRemedy}
+                onVoteUserRemedy={undefined}
                 onNavigateToSource={handleNavigateToSource}
                 onNavigateToCompare={handleNavigateToCompare}
                 onSaveRecipe={handleSaveRecipe}
@@ -538,7 +540,7 @@ export function App() {
                 setActiveTab('ailments');
                 updateUrlHash('ailments');
               }}
-              onVoteUserRemedy={handleVoteUserRemedy}
+              onVoteUserRemedy={undefined}
             />
           </div>
         )}
@@ -557,7 +559,7 @@ export function App() {
                 updateUrlHash('herbs');
               }}
               onOpenSubmitModal={handleOpenSubmitModal}
-              onVoteUserRemedy={handleVoteUserRemedy}
+              onVoteUserRemedy={undefined}
               onNavigateToCodex={handleNavigateToSource}
               onSaveRecipe={handleSaveRecipe}
               isRecipeSaved={isRecipeSaved}
@@ -583,7 +585,7 @@ export function App() {
               userRemedies={userRemedies}
               onAddNote={handleAddNote}
               onVoteNote={handleVoteNote}
-              onVoteUserRemedy={handleVoteUserRemedy}
+              onVoteUserRemedy={undefined}
               onOpenSubmitRemedyModal={() => handleOpenSubmitModal()}
               herbOptions={herbOptions}
             />
@@ -603,6 +605,7 @@ export function App() {
           </div>
         )}
       </main>
+      </Suspense>
 
       {/* Saved Remedies Drawer */}
       <SavedRemediesDrawer

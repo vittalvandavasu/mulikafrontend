@@ -5,7 +5,7 @@ import { getBotanicalConfidenceLabel, getEvidenceLevelLabel } from '../lib/prove
 import { Sheet } from './Sheet';
 import { BookOpen, Copy, GitCompare, ShieldCheck, Info } from 'lucide-react';
 export function VerificationBadge({ status }: { status?: SourceVerificationStatus }) {
- const label = status === SourceVerificationStatus.SOURCE_VERIFIED ? 'Source verified' : status === SourceVerificationStatus.SOURCE_REFERENCED ? 'Source referenced · collation pending' : status === SourceVerificationStatus.PROVISIONAL ? 'Provisional transcription' : 'Verification unavailable';
+ const label = status === SourceVerificationStatus.SOURCE_VERIFIED ? 'Transcription checked against folio' : status === SourceVerificationStatus.SOURCE_REFERENCED ? 'Source referenced · collation pending' : status === SourceVerificationStatus.PROVISIONAL ? 'Provisional transcription' : 'Verification unavailable';
  return <span className="verification-badge">{status === SourceVerificationStatus.SOURCE_VERIFIED ? <ShieldCheck size={14}/> : <Info size={14}/>} {label}</span>;
 }
 export function BotanicalConfidenceBadge({ confidence }: { confidence?: BotanicalConfidence }) { return <span className="verification-badge"><Info size={14}/>{confidence ? getBotanicalConfidenceLabel(confidence).label : 'Botanical confidence unavailable'}</span>; }

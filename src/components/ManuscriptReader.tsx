@@ -304,7 +304,7 @@ export const ManuscriptReader: React.FC<ManuscriptReaderProps> = ({
                 <div className="flex items-center gap-2.5">
                   <FileQuestion className="w-4 h-4 text-[var(--accent)] shrink-0" />
                   <div>
-                    <strong className="text-[var(--ink)]">Physical Scan Status: </strong>
+                    <strong className="text-[var(--ink)]">Scan access: </strong>
                     <span>Source scan unavailable in this collection. Showing the indexed transcription and source metadata.</span>
                   </div>
                 </div>
@@ -466,7 +466,7 @@ export const ManuscriptReader: React.FC<ManuscriptReaderProps> = ({
                                 </h4>
                                 {goldRecord && (
                                   <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#C5A059]/20 text-[var(--accent)] border border-[var(--line)]/40 font-bold">
-                                    Gold Corpus Record
+                                    Editorial record
                                   </span>
                                 )}
                               </div>

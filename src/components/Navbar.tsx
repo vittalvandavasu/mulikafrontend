@@ -14,7 +14,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, savedCo
   const [filter, setFilter] = useState('');
   const { theme, setTheme } = useTheme();
   const go = (id: string) => { setActiveTab(id); setMenu(false); setFilter(''); };
-  const destinations = [{id:'home',label:'Home',description:'Start your herbal discovery.'}, {id:'index',label:'Visual index',description:'See every way into the Codex.'}, {id:'recipes',label:'Recipes',description:'Browse traditional preparation records.'}, {id:'search',label:'Discover',description:'Search herbs, ailments and source records.'}, {id:'make',label:'Make Yourself',description:'Research documented preparations and ingredients.'}, {id:'buy',label:'Buy',description:'Check product availability.'}, {id:'consult',label:'Consult a Physician',description:'Review consultation context and availability.'}, ...CODEX_DESTINATIONS, {id:'glossary',label:'Terms & tools',description:'Glossary, measurements, and reference tools.'}, {id:'community',label:'Community',description:'Read contributions, separate from source evidence.'}];
+  const destinations = [{id:'home',label:'Home',description:'Start your herbal discovery.'}, {id:'index',label:'Visual index',description:'See every way into the Codex.'}, {id:'recipes',label:'Recipes',description:'Browse traditional preparation records.'}, {id:'search',label:'Discover',description:'Search herbs, ailments and source records.'}, {id:'make',label:'Historical records',description:'Research documented preparations and ingredients.'}, {id:'buy',label:'Shop availability',description:'Check product availability.'}, {id:'consult',label:'Consult a Physician',description:'Review consultation context and availability.'}, ...CODEX_DESTINATIONS, {id:'glossary',label:'Terms & tools',description:'Glossary, measurements, and reference tools.'}, {id:'community',label:'Community',description:'Read contributions, separate from source evidence.'}];
   const visible = destinations.filter(item => (item.label + ' ' + item.description).toLowerCase().includes(filter.toLowerCase()));
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -23,10 +23,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, savedCo
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
-  const current = destinations.find(item => item.id === activeTab)?.label || 'Ask the Codex';
+  useEffect(()=>{
+    const close=()=>{setMenu(false);setFilter('');};
+    window.addEventListener('hashchange',close);
+    window.addEventListener('popstate',close);
+    return ()=>{window.removeEventListener('hashchange',close);window.removeEventListener('popstate',close);};
+  },[]);
+  const current = destinations.find(item => item.id === activeTab)?.label || ({demo:'Staging demonstrations',ops:'Operations',professional:'Professional workspace'} as Record<string,string>)[activeTab] || 'Library';
   return <><a className="skip-link" href="#main-content">Skip to content</a><header className="topbar codex-topbar"><div className="nav-inner">
     <button className="brand" onClick={() => go('home')} aria-label="Mulika home"><MulikaMark/><span>mulika<span className="brand-sub">THE BOTANICAL CODEX</span></span></button>
-    <nav className="desktop-nav" aria-label="Primary">{[['search','Discover'],['buy','Shop'],['recipes','Recipes'],['consult','Consult'],['sources','Library']].map(([id,label]) => <button key={id} onClick={() => go(id)} aria-current={activeTab === id ? 'page' : undefined}>{label}</button>)}</nav>
+    <nav className="desktop-nav" aria-label="Primary">{[['search','Discover'],['herbs','Herbs'],['recipes','Recipes'],['sources','Library']].map(([id,label]) => <button key={id} onClick={() => go(id)} aria-current={activeTab === id ? 'page' : undefined}>{label}</button>)}</nav>
     <div className="nav-actions"><button className="icon-button desktop-only" onClick={onOpenSavedRemedies} aria-label={`Saved records (${savedCount})`}><Bookmark size={19}/></button><button className="codex-menu-trigger" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={20}/><span>Menu</span><kbd className="desktop-only">⌘ / Ctrl K</kbd></button></div>
   </div></header>
   {activeTab !== 'home' && <div className="location-strip"><button onClick={() => go('home')}>Home</button><span aria-hidden="true">/</span><span aria-current="page">{current}</span></div>}

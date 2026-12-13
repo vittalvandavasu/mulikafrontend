@@ -1,3 +1,4 @@
+import {preparationTitle} from '../lib/editorialReview';
 import { recipeRecord, reviewLabels, specimenFor } from '../lib/knowledge';
 import type { HerbMonograph } from '../types';
 import {useMemo, useState} from 'react';
@@ -31,8 +32,8 @@ export function PreparationLibrary({entries, herbs, saved, onSave, onOpen}: {
     (!source || entry.source_short===source) && (!type || entry.preparation_type===type) &&
     (!review || recipe.review===review) && (!savedOnly || saved(entry.id)));
   return <section className="experience-page preparation-library">
-    <header><h1>Recipe and preparation library</h1>
-      <p>Free historical records with ingredients and original source pages. Self-preparation requires a separate safety review.</p>
+    <header><h1>Traditional preparation archive</h1>
+      <p>Browse historical records, ingredients and original source pages. No consumer recipes have completed contemporary safety review.</p>
     </header>
     <label>Filter preparations<input type="search" value={query} onChange={event => {
       setQuery(event.target.value);
@@ -47,9 +48,9 @@ export function PreparationLibrary({entries, herbs, saved, onSave, onOpen}: {
     <p role="status">{matches.length} {matches.length===1 ? 'record' : 'records'}</p>
     <div className="preparation-library-grid">{matches.slice(0,limit).map(({entry,recipe}) =>
       <article className="discovery-result" key={entry.id}>
-        <img className="recipe-cover" src={specimenFor(recipe.ingredients.find(item=>item.herbId)?.herbId || '')?.src || '/images/infusion-mobile.webp'} alt="" loading="lazy" decoding="async"/>
-        <small>{reviewLabels[recipe.review]} · Illustrative image</small>
-        <h2>{englishHerbName(entry)}</h2>
+
+        <small>{reviewLabels[recipe.review]}</small>
+        <h2>{preparationTitle(entry)}</h2>
         <p>{entry.preparation_type || 'Historical preparation'}</p>
         <p>{entry.source_short} · p. {entry.page}</p>
         <VerificationBadge status={entry.verification_status}/>

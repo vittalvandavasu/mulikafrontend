@@ -1,3 +1,4 @@
+import {specimenFor} from '../lib/knowledge';
 import { Specimen, BotanicalFacts } from './Specimen';
 import { ResearchPanel } from './ResearchPanel';
 import { HerbCatalogue } from './HerbCatalogue';
@@ -187,7 +188,7 @@ export const HerbEncyclopedia: React.FC<HerbEncyclopediaProps> = ({
               <p className="text-xs italic text-[var(--muted)] font-serif truncate">
                 {herb.botanical}
               </p>
-              <BotanicalConfidenceBadge confidence={herb.botanical_confidence}/>
+              {specimenFor(herb.id) && <figure className="catalogue-specimen"><img src={specimenFor(herb.id)!.src} alt={specimenFor(herb.id)!.alt} loading="lazy"/><figcaption>{specimenFor(herb.id)!.creator} · {specimenFor(herb.id)!.license}</figcaption></figure>}
 
               <p className="text-xs text-[var(--muted)] line-clamp-2 leading-relaxed">
                 {herb.description}
@@ -270,11 +271,11 @@ export const HerbEncyclopedia: React.FC<HerbEncyclopediaProps> = ({
               <BotanicalFacts herb={selectedHerb}/>
             </div>
             <div className="dossier-research">
-              <p>{selectedHerb.description}</p>
+              <p>{selectedHerb.description}</p><p className="record-safety">Contemporary safety review pending. Reviewed guidance on interactions, pregnancy, children and existing conditions is unavailable.</p>
               <button className="more-records" aria-pressed={savedHerbIds.includes(selectedHerb.id)} onClick={()=>saveHerb(selectedHerb.id)}>
                 {savedHerbIds.includes(selectedHerb.id) ? 'Saved to My Library' : 'Save herb to My Library'}
               </button>
-              {selectedHerb.contraindications.length > 0 && <details><summary>Read recorded safety considerations</summary><ul>{selectedHerb.contraindications.map((note,index)=><li key={index}>{note}</li>)}</ul></details>}
+              {selectedHerb.contraindications.length > 0 && <details><summary>Historical safety notes</summary><ul>{selectedHerb.contraindications.map((note,index)=><li key={index}>{note}</li>)}</ul></details>}
               <ContextActions make={relatedHerbRecords(selectedHerb,entries).length > 0} entity={{kind:'herb',id:selectedHerb.id,label:englishHerbName(selectedHerb),recordIds:relatedHerbRecords(selectedHerb,entries).map(entry=>entry.id)}}/>
             </div>
             <div className="p-6"><BotanicalConfidenceBadge confidence={selectedHerb.botanical_confidence}/><div className="button-row"><button onClick={() => { onNavigateToCompare?.(selectedHerb.name); setSelectedHerb(null); }}>Compare sources</button></div><details><summary>Manuscript references ({herbRemedies.length})</summary>{herbRemedies.map(e => <button className="source-link" key={e.id} onClick={() => { onNavigateToSource?.(e.source_id,e.page,e.id); setSelectedHerb(null); }}>{e.source_short} · Page {e.page} · {e.ailment}</button>)}</details></div>
@@ -397,7 +398,7 @@ export const HerbEncyclopedia: React.FC<HerbEncyclopediaProps> = ({
                             <span className="font-bold text-[var(--ink)]">{remedy.ailment}</span>
                             <span className="text-[var(--accent)] font-mono text-[11px]">({remedy.source_short}, Page {remedy.page})</span>
                           </div>
-                          <p className="text-[var(--muted)] italic">"{remedy.remedy}"</p>
+                          <p>Historical record · contemporary safety review pending</p>
                         </div>
                         <button
                           onClick={() => {

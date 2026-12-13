@@ -2,7 +2,7 @@
   {
     "herbId": "ginger",
     "taxon": "Zingiber officinale",
-    "src": "/images/ginger-koehler.jpg",
+    "src": "/images/ginger-koehler.webp",
     "type": "illustration",
     "creator": "Franz Eugen Köhler",
     "license": "Public domain",
@@ -13,7 +13,7 @@
   {
     "herbId": "vepa",
     "taxon": "Azadirachta indica",
-    "src": "/images/specimens/vepa.jpg",
+    "src": "/images/specimens/vepa.webp",
     "type": "photograph",
     "creator": "Nativeplants garden",
     "license": "CC BY-SA 4.0",
@@ -24,7 +24,7 @@
   {
     "herbId": "tippateega",
     "taxon": "Tinospora cordifolia",
-    "src": "/images/specimens/tippateega.jpg",
+    "src": "/images/specimens/tippateega.webp",
     "type": "photograph",
     "creator": "Tmd",
     "license": "Public domain",
@@ -35,7 +35,7 @@
   {
     "herbId": "tulasi",
     "taxon": "Ocimum tenuiflorum",
-    "src": "/images/specimens/tulasi.jpg",
+    "src": "/images/specimens/tulasi.webp",
     "type": "photograph",
     "creator": "Dinesh Valke",
     "license": "CC BY-SA 2.0",
@@ -46,7 +46,7 @@
   {
     "herbId": "usiri",
     "taxon": "Phyllanthus emblica",
-    "src": "/images/specimens/usiri.jpg",
+    "src": "/images/specimens/usiri.webp",
     "type": "photograph",
     "creator": "Sham dattatray chavhan",
     "license": "CC0 1.0",
@@ -57,7 +57,7 @@
   {
     "herbId": "pippali",
     "taxon": "Piper longum",
-    "src": "/images/specimens/pippali.jpg",
+    "src": "/images/specimens/pippali.webp",
     "type": "illustration",
     "creator": "William Woodville, Medical Botany",
     "license": "Public domain",
@@ -68,7 +68,7 @@
   {
     "herbId": "vaavili",
     "taxon": "Vitex negundo",
-    "src": "/images/specimens/vaavili.jpg",
+    "src": "/images/specimens/vaavili.webp",
     "type": "photograph",
     "creator": "Dinesh Valke",
     "license": "CC BY-SA 2.0",
@@ -79,7 +79,7 @@
   {
     "herbId": "nalleru",
     "taxon": "Cissus quadrangularis",
-    "src": "/images/specimens/nalleru.jpg",
+    "src": "/images/specimens/nalleru.webp",
     "type": "photograph",
     "creator": "Dinesh Valke",
     "license": "CC BY-SA 2.0",
@@ -90,7 +90,7 @@
   {
     "herbId": "kalabanda",
     "taxon": "Aloe vera",
-    "src": "/images/specimens/kalabanda.jpg",
+    "src": "/images/specimens/kalabanda.webp",
     "type": "photograph",
     "creator": "Divya Chinnasamy",
     "license": "CC0 1.0",
@@ -101,7 +101,7 @@
   {
     "herbId": "musta",
     "taxon": "Cyperus rotundus",
-    "src": "/images/specimens/musta.jpg",
+    "src": "/images/specimens/musta.webp",
     "type": "photograph",
     "creator": "Javier martin",
     "license": "Public domain",

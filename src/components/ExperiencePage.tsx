@@ -31,13 +31,13 @@ export function ExperiencePage({ journey, context, entries, herbs, back, source,
     if (review) reviewRef.current?.focus();
   }, [review]);
   const records = entries.filter(entry => context.entity.recordIds.includes(entry.id));
-  const title = journey === 'make' ? 'Make Yourself' : journey === 'buy' ? 'Buy herbs & ingredients' : 'Consult a Physician';
+  const title = journey === 'make' ? 'Historical preparations' : journey === 'buy' ? 'Buy herbs & ingredients' : 'Consult a Physician';
   return <section className="experience-page">
     <button className="experience-back" onClick={back}><ArrowLeft size={17}/>Back to {context.returnTab === 'search' ? 'your results' : 'discovery'}</button>
     <header><span className="eyebrow">{journey === 'make' ? 'RESEARCH A PREPARATION' : journey === 'buy' ? 'PRODUCT DISCOVERY' : 'PROFESSIONAL GUIDANCE'}</span><h1>{title}</h1><p>{context.ingredient || context.entity.label}</p></header>
     {journey === 'make' && <>
       <p className="experience-notice">Explore historical preparations and their documented ingredients. A source mention does not establish suitability for home preparation or personal use.</p>
-      {!records.length && <div className="experience-empty"><BookOpen/><h2>Find a preparation first.</h2><p>{context.entity.kind === 'query' ? 'Search for a herb or preparation, then choose Make Yourself from a supported record.' : 'No linked preparations are available for this selection in the current corpus.'}</p><button className="primary-button" onClick={back}>Return to discovery</button><button onClick={() => move('consult')}>Ask about professional guidance</button></div>}
+      {!records.length && <div className="experience-empty"><BookOpen/><h2>Find a preparation first.</h2><p>{context.entity.kind === 'query' ? 'Search for a herb or preparation, then choose View historical record from a supported record.' : 'No linked preparations are available for this selection in the current corpus.'}</p><button className="primary-button" onClick={back}>Return to discovery</button><button onClick={() => move('consult')}>Ask about professional guidance</button></div>}
       <div className="preparation-records">{records.map(entry=><RecipeDetail key={entry.id}
         entry={entry} entries={entries} herbs={herbs} saved={saved(entry.id)} onSave={()=>save(entry)}
         onSource={()=>source(entry)} onHerb={herb} onConsult={()=>move('consult')} onRelated={onRelated} onDemo={demo}/>)}</div>

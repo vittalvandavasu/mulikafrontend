@@ -79,7 +79,7 @@ export function Marketplace({recipe,onHerb}:{recipe?:Recipe;onHerb:(id:string)=>
           const supplier=data.suppliers.find(item=>item.id===product.supplierId);
           const canAdd=pack && sellable(product) && inStock(pack.skuId)>(data.cart.find(line=>line.skuId===pack.skuId)?.quantity||0);
           return <article className="demo-card" key={product.id}>
-            {product.images[0] && <img src={product.images[0].src} alt="" loading="lazy"/>}
+            {product.images[0] && <figure><img src={product.images[0].src} alt="" loading="lazy"/><figcaption>Illustration · sample listing</figcaption></figure>}
             <div className="demo-card-body">
               <small>{product.category}</small><h2>{product.name}</h2><p>{supplier?.label || 'Supplier unavailable'}</p>
               {pack && <label className="demo-field">Pack size<select value={pack.skuId} onChange={e=>setSelected({...selected,[product.id]:e.target.value})}>

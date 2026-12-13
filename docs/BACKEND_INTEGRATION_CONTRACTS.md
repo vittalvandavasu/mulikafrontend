@@ -36,3 +36,9 @@ The local development provider implements catalog, PIN lookup, basket quote and 
 ## Phase E professional services
 
 See PROFESSIONAL_ARCHITECTURE.md for the frontend/backend capability matrix. Directory reads return public profiles and services. Credential decisions require an authorized reviewer and durable audit. Availability returns provider slot IDs; mutations must replay by idempotency key and return conflict for expired or occupied holds. Appointment cancellation/reschedule must validate recipient ownership and provider policy. Consent records must carry a version, purpose and timestamp. Recommendations and authorizations require practitioner and recipient IDs and separate clinical-store access. Follow-up, refund and communications use provider-confirmed references. Retry bounded reads for transient failures, and replay writes by the original idempotency key. Unavailable, unauthorized and conflicting state fail closed.
+
+## Phase E.5 publishing and writes
+
+The server and static deployment share the same deterministic search response. Generative synthesis is suspended pending a claim-level review method. Search grading is historical and conservative. It does not establish clinical truth.
+
+Community submissions and both vote endpoints currently return 403. Future activation requires authenticated accounts, per-record authorization, durable storage, bounded request and identity limits, consent and moderation, appeal and takedown controls, and an append-only audit trail. Existing seed notes have no professional endorsement.

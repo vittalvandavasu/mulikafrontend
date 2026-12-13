@@ -40,7 +40,7 @@ const server = http.createServer((req,res) => {
     await page.getByRole('button',{name:'Search Mulika',exact:true}).click();
     await page.locator('.results-layout,.abstention').waitFor();
     await go('#home');
-    await page.getByRole('button',{name:'Explore recipes',exact:true}).click();
+    await page.getByRole('button',{name:'Explore the archive',exact:true}).click();
     await page.getByLabel('Filter preparations').fill('ginger');
     await page.getByRole('button',{name:'Explore record',exact:true}).first().click();
     await page.getByText('Historical reference. Self-preparation eligibility has not been reviewed.',{exact:false}).first().waitFor();
@@ -127,44 +127,15 @@ const server = http.createServer((req,res) => {
       if (await fewer.count()) await fewer.click();
     }
     const firstRecord = page.locator('.formulation-card').first();
-    await firstRecord.getByRole('button',{name:'Make Yourself',exact:true}).click();
-    await page.getByRole('heading',{name:'Make Yourself',exact:true}).waitFor();
+    assert.equal(await firstRecord.getByRole('button',{name:'Make Yourself',exact:true}).count(),0);
+    assert.equal(await firstRecord.getByRole('button',{name:'Buy',exact:true}).count(),0);
+    await firstRecord.getByRole('button',{name:'View historical record',exact:true}).click();
+    await page.getByRole('heading',{name:'Historical preparations',exact:true}).waitFor();
     assert(await page.locator('.record-preparation').first().textContent());
-    const ingredient = page.getByRole('button',{name:/Check availability/}).first();
-    if(await ingredient.count()) {
-      await ingredient.click();
-      await page.getByRole('heading',{name:'Purchasing is coming soon.',exact:true}).waitFor();
-      assert((await page.locator('.experience-page').textContent()).includes('Ingredient carried'));
-      await page.getByRole('button',{name:'Explore recorded preparations',exact:true}).click();
-    }
     await page.locator('.experience-back').click();
     assert.equal(await page.locator('#ask-input').inputValue(),'Sleep');
-    await firstRecord.getByRole('button',{name:'Buy',exact:true}).click();
-    await page.getByRole('heading',{name:'Purchasing is coming soon.',exact:true}).waitFor();
-    assert.equal(await page.locator('.product-grid article').count(),0);
-    await page.locator('.experience-back').click();
     await page.locator('#ask-input').fill('Unsubmitted question');
     assert.equal(await page.locator('.discovery-results-heading h2').textContent(),'Sleep');
-    await firstRecord.getByRole('button',{name:'Consult a Physician',exact:true}).click();
-    await page.getByRole('heading',{name:'Consult a Physician',exact:true}).waitFor();
-    assert.equal(await page.getByLabel('Your concern',{exact:true}).inputValue(),'Sleep');
-    assert.equal(await page.getByLabel('Age group',{exact:true}).inputValue(),'18–64');
-    await page.getByLabel('Your concern',{exact:true}).fill('Sleep question for professional review');
-    await page.locator('.consult-context textarea').last().fill('Local private note');
-    await page.getByRole('button',{name:'Review context',exact:true}).click();
-    assert((await page.getByRole('region',{name:'Consultation context review'}).textContent()).includes('Local private note'));
-    assert((await page.locator('.consult-unavailable').textContent()).includes('not connected'));
-    assert(await page.locator('.consult-review').evaluate(el => el === document.activeElement));
-    assert.equal(await page.locator('.consult-context').count(),0);
-    await page.getByRole('button',{name:'Edit context',exact:true}).click();
-    assert.equal(await page.getByLabel('Your concern',{exact:true}).inputValue(),'Sleep question for professional review');
-    assert.equal(await page.getByLabel('Health context',{exact:true}).inputValue(),'Local private note');
-    await page.locator('.experience-back').click();
-    assert.equal(await page.locator('#ask-input').inputValue(),'Unsubmitted question');
-    await page.locator('#ask-input').fill('Sleep');
-    await firstRecord.getByRole('button',{name:'Consult a Physician',exact:true}).click();
-    assert.equal(await page.locator('.consult-context textarea').last().inputValue(),'');
-    await page.locator('.experience-back').click();
     await page.locator('.source-summary>summary').click();
     await page.getByRole('heading',{name:'What the sources record',exact:true}).waitFor();
     await page.locator('.record-references>summary').first().click();
@@ -187,9 +158,6 @@ const server = http.createServer((req,res) => {
     await page.getByRole('button',{name:'What about safety?',exact:true}).click();
     await page.getByRole('heading',{name:'Let’s separate the record from personal safety.',exact:true}).waitFor();
     assert((await page.locator('.conversation-topic').textContent()).includes('ginger'));
-    await page.locator('.formulation-card').first().getByRole('button',{name:'Consult a Physician',exact:true}).click();
-    assert((await page.getByLabel('Your concern',{exact:true}).inputValue()).includes('ginger'));
-    await page.locator('.experience-back').click();
     await page.getByRole('navigation',{name:'Questions in this session'}).getByRole('button',{name:'What can you tell me about ginger?',exact:true}).click();
     assert.equal(await page.locator('#ask-input').inputValue(),'What can you tell me about ginger?');
     await page.getByRole('button',{name:'Explore published research',exact:true}).click();
@@ -251,7 +219,7 @@ const server = http.createServer((req,res) => {
     assert.equal(await page.locator('.prompt-chips').count(),0);
     assert.equal(await page.getByRole('navigation',{name:'Mobile primary'}).getByRole('button').count(),4);
     await page.screenshot({animations:'disabled',path:path.join(require('os').tmpdir(),'mulika-results-minimal-mobile.png')});
-    await page.locator('.formulation-card').first().getByRole('button',{name:'Consult a Physician',exact:true}).click();
+    await go('#consult');
     await page.getByRole('heading',{name:'Consult a Physician',exact:true}).waitFor();
     assert(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)));
     await page.screenshot({animations:'disabled',path:path.join(require('os').tmpdir(),'mulika-consult-mobile.png')});

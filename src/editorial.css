@@ -222,3 +222,7 @@
 .staging-notice {margin:12px auto;width:min(calc(100% - 24px),1120px)}
 .staging-notice p {margin:6px 0;font-size:13px}
 .staging-notice a {color:inherit;text-decoration:underline}
+.catalogue-specimen,.home-herb .herb-illustration {margin:0 0 10px}
+.catalogue-specimen img,.home-herb .herb-illustration img {width:100%;height:160px;object-fit:contain}
+.catalogue-specimen figcaption,.demo-card figcaption {font-size:11px;color:var(--muted)}
+.home-paths .crop-1 {background-image:url('/images/infusion-mobile.webp')}
