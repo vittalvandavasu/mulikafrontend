@@ -19,7 +19,7 @@ const server = http.createServer((req,res) => {
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const go=async(hash)=>{await page.goto('http://127.0.0.1:4178/'+hash);await page.locator('main h1,main h2').first().waitFor();};
+  const go=async(hash)=>{await page.goto('http://127.0.0.1:4178/'+hash);await page.locator('main h1:visible,main h2:visible').first().waitFor();};
   const captureHome = async (name) => {
     for (const element of await page.locator('.codex-masthead,.landscape-object,.index-editorial').all()) {
       await element.scrollIntoViewIfNeeded();
@@ -277,3 +277,4 @@ const server = http.createServer((req,res) => {
     console.log('PASS: visual index, A–Z language/letter filters, dossier anchors, Back, keyboard destination finder, family filtering, comparison, folio route, static search, 112 responsive checks with loaded imagery, dark mode, no page errors.');
   } finally { await browser.close(); server.close(); }
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
+
