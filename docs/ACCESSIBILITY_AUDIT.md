@@ -15,4 +15,6 @@ Audit date 14 December 2026. Target WCAG 2.2 Level AA. Scope covers public stagi
 | 3.1–3.3 language, predictability and assistance | Root language checked; selected Telugu text exposes language. Checked error recovery and review labels in synthetic flows. Telugu speech output, consistent help and all error/entry combinations remain open. No public authentication flow was in scope. |
 | 4.1.2, 4.1.3 name/role/value and status | Chromium AX tree exposed search input, landmarks and status text. Tested search announcements at the accessibility-tree/DOM level. Audible announcements were not validated in a desktop screen reader or on iOS. |
 
+Baseline axe scans on 43 states flagged label-in-name mismatches, a select name and reader contrast. Expanded testing surfaced contrast issues in the index and source comparison. After correction, axe detected zero violations across 50 completed scans (19 desktop, 20 mobile, 11 at 320 CSS px), with contrast and ARIA manual-review flags. The standalone hosted community route rendered when retested after one local timeout. Reflow coverage and automated passes are specific to this sample.
+
 Independent users, a screen-reader session with spoken output, Safari/iOS, and complete manual coverage of applicable criteria remain release gates.

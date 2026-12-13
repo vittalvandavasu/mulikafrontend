@@ -6,6 +6,10 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | E.5 mobile | 38 | 100 | 63 | 5.5 s | 5.6 s | .001 | 1,320 ms |
 | E.5 desktop | 94 | 100 | 63 | 0.9 s | 1.2 s | .011 | 90 ms |
+| E.6 mobile | 50 | 100 | 66 | 4.9 s | 5.0 s | .001 | 720 ms |
+| E.6 desktop | 95 | 100 | 66 | 0.9 s | 1.1 s | .011 | 50 ms |
+
+A separate cold headless Edge observation on hosted E.6 measured FCP/LCP of 3.164/3.264 s on desktop and 2.756/2.780 s on mobile, with CLS .011 and .048 respectively. E.5 observations were 3.024/3.124 s and 3.292/3.324 s respectively. These are individual samples without network or CPU throttling. The preview used a different deploy URL and runs were at different times, so the values do not establish causality. The E.6 home made five fewer same-origin resource requests in each viewport in these samples. Subsequent catalogue, search and demo checks recorded zero same-origin API calls.
 
 The SEO score on preview includes Netlify's intentional noindex response. Mobile lab performance remains a release concern. Lighthouse runs vary, and its accessibility score covers only the loaded state. [Scoring methodology](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring)
 
