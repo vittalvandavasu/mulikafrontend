@@ -1,3 +1,4 @@
+import {supportsQuery} from './searchUnderstanding';
 import { 
   AyurvedicEntry, 
   ClaimEvidenceRecord, 
@@ -11,6 +12,7 @@ export interface CitationValidationResult {
   isValid: boolean;
   errors: string[];
   validatedClaims: ClaimEvidenceRecord[];
+  acceptedEntries?: AyurvedicEntry[];
   recommendedStatus: ThreeStateStatus;
   statusDetail: SourceReferenceDetail;
   verificationDisclosure?: string;
@@ -39,17 +41,19 @@ export function validateCitations(
     };
   }
 
+  const acceptedEntries: AyurvedicEntry[] = [];
   let hasVerifiedPrimary = false;
   let hasReferencedPrimary = false;
 
   // Check 2: Validate each retrieved record's provenance
   for (const entry of candidateEntries) {
+    if (extractedClaimsText !== undefined && !supportsQuery(entry,extractedClaimsText)) continue;
     if (!entry.source_id || !entry.source_title) {
       errors.push(`Entry ${entry.id} is missing source attribution.`);
       continue;
     }
 
-    if (typeof entry.page !== 'number' || entry.page <= 0) {
+    if (!Number.isInteger(entry.page) || entry.page <= 0) {
       errors.push(`Entry ${entry.id} has invalid page number: ${entry.page}`);
       continue;
     }
@@ -68,6 +72,7 @@ export function validateCitations(
     }
 
     // Form claim-level record
+    acceptedEntries.push(entry);
     validatedClaims.push({
       claim_text: `Traditional formulation for ${entry.ailment} using ${entry.herb} (${entry.telugu}).`,
       claim_type: 'HISTORICAL_TRADITIONAL_USE',
@@ -91,14 +96,16 @@ export function validateCitations(
   let verificationDisclosure: string | undefined;
 
   if (validatedClaims.length > 0) {
-    if (hasVerifiedPrimary) {
+    if (hasVerifiedPrimary && !hasReferencedPrimary && errors.length === 0) {
       recommendedStatus = ThreeStateStatus.SUPPORTED;
       statusDetail = SourceReferenceDetail.SOURCE_VERIFIED_PRIMARY;
       verificationDisclosure = 'Corroborated directly against digitized primary manuscript folio.';
-    } else if (hasReferencedPrimary) {
+    } else {
       recommendedStatus = ThreeStateStatus.INFERRED;
       statusDetail = SourceReferenceDetail.SOURCE_REFERENCED_UNCOLLATED;
-      verificationDisclosure = 'Direct manuscript reference — physical folio verification pending.';
+      verificationDisclosure = hasVerifiedPrimary
+        ? 'Matching records differ in collation or attribution. Check each record.'
+        : 'Source references are available. Folio collation is pending or undocumented.';
     }
   }
 
@@ -106,6 +113,7 @@ export function validateCitations(
     isValid: validatedClaims.length > 0,
     errors,
     validatedClaims,
+    acceptedEntries,
     recommendedStatus,
     statusDetail,
     verificationDisclosure

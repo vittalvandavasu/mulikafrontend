@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build:frontend"
+  publish = "dist"
+
+[build.environment]
+  VITE_MULIKA_STATIC_HOST = "true"
+
+[context.deploy-preview]
+  command = "npm run build:staging"
+
+[context.branch-deploy]
+  command = "npm run build:staging"

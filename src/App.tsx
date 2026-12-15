@@ -1,3 +1,6 @@
+/// <reference types="vite/client" />
+import { recipeRecord } from './lib/knowledge';
+import { PreparationLibrary } from './components/PreparationLibrary';
 import { resolveFollowup, searchTerms } from './lib/searchUnderstanding';
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { 
@@ -25,12 +28,18 @@ import { Navbar } from './components/Navbar';
 import { AilmentContext, EMPTY_CONTEXT, SearchContextSummary } from './components/SearchContext';
 import { SearchHero } from './components/SearchHero';
 import { SearchResultsView } from './components/SearchResultsView';
+const staging = import.meta.env.MODE === 'staging' && import.meta.env.VITE_MULIKA_STAGING === 'true';
+const usesStaticCorpus = import.meta.env.VITE_MULIKA_STATIC_HOST === 'true';
+const internalTools = import.meta.env.DEV;
+const ProfessionalConsole = internalTools ? lazy(() => import('./dev/ProfessionalConsole')) : null;
+const Operations = internalTools ? lazy(() => import('./dev/Operations')) : null;
+const DemoLab = import.meta.env.DEV || staging ? lazy(() => import('./components/DemoLab')) : null;
 const ManuscriptReader = lazy(() => import('./components/ManuscriptReader').then(m => ({ default: m.ManuscriptReader }))); 
-import { HerbEncyclopedia } from './components/HerbEncyclopedia';
-import { AilmentDirectory } from './components/AilmentDirectory';
-import { GlossaryAndTools } from './components/GlossaryAndTools';
-import { CommunityForum } from './components/CommunityForum';
-import { SourcesSection } from './components/SourcesSection';
+const HerbEncyclopedia = lazy(() => import('./components/HerbEncyclopedia').then(m => ({default:m.HerbEncyclopedia})));
+const AilmentDirectory = lazy(() => import('./components/AilmentDirectory').then(m => ({default:m.AilmentDirectory})));
+const GlossaryAndTools = lazy(() => import('./components/GlossaryAndTools').then(m => ({default:m.GlossaryAndTools})));
+const CommunityForum = lazy(() => import('./components/CommunityForum').then(m => ({default:m.CommunityForum})));
+const SourcesSection = lazy(() => import('./components/SourcesSection').then(m => ({default:m.SourcesSection})));
 import { SubmitRemedyModal } from './components/SubmitRemedyModal';
 import { SystemArchitectureModal } from './components/SystemArchitectureModal';
 import { SavedRemediesDrawer } from './components/SavedRemediesDrawer';
@@ -42,6 +51,8 @@ import { GLOSSARY_TERMS, MEASUREMENT_UNITS, ANTIDOTE_ENTRIES, SHODHANAM_ENTRIES 
 import { INITIAL_USER_REMEDIES } from './data/userRemedies';
 
 export function App() {
+  const [demoRecord,setDemoRecord] = useState<string>();
+  const [ingredientReturn,setIngredientReturn] = useState(false);
   const [selectedHerbId, setSelectedHerbId] = useState<string | undefined>();
   const [selectedAilmentId, setSelectedAilmentId] = useState<string | undefined>();
   const [activeTab, setActiveTab] = useState<string>('home');
@@ -98,16 +109,11 @@ export function App() {
     }
   });
 
-  // Recent Searches State with localStorage Persistence
-  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
-    try {
-      const stored = localStorage.getItem('mulika_recent_searches');
-      const parsed = stored ? JSON.parse(stored) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
+  // Free-text questions can contain health information. Keep continuity in memory.
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  useEffect(() => {
+    try { localStorage.removeItem('mulika_recent_searches'); } catch {}
+  }, []);
 
   // Parse URL hash on mount and hashchange for direct deep linking
   const parseUrlHash = () => {
@@ -133,7 +139,7 @@ export function App() {
           initialCompareHerb: compareHerb
         });
         setActiveTab('codex');
-      } else if (['home', 'make', 'buy', 'consult', 'index', 'az', 'taxonomy', 'search', 'herbs', 'ailments', 'glossary', 'community', 'sources'].includes(tab)) {
+      } else if ((tab === 'demo' && DemoLab) || (tab === 'ops' && Operations) || (tab === 'professional' && ProfessionalConsole) || ['recipes', 'home', 'make', 'buy', 'consult', 'index', 'az', 'taxonomy', 'search', 'herbs', 'ailments', 'glossary', 'community', 'sources'].includes(tab)) {
         setActiveTab(tab);
       }
     } catch (e) {
@@ -167,8 +173,9 @@ export function App() {
     }
   };
 
-  // Fetch all initial metadata from server
+  // Express can supply updated records. Static builds already have the catalogue.
   useEffect(() => {
+    if (usesStaticCorpus) return;
     // 1. Fetch entries
     fetch('/api/entries')
       .then(res => res.json())
@@ -229,9 +236,6 @@ export function App() {
     setRecentSearches(prev => {
       const filtered = prev.filter(q => q.toLowerCase() !== recentQuery.toLowerCase());
       const updated = [recentQuery, ...filtered].slice(0, 6);
-      try {
-        localStorage.setItem('mulika_recent_searches', JSON.stringify(updated));
-      } catch {}
       return updated;
     });
 
@@ -243,7 +247,7 @@ export function App() {
     setSubmittedContext({ ...searchContext });
     setQuery(searchQuery);
     try {
-      const result = await searchLibrary(retrievalQuery, bookFilter, categoryFilter, controller.signal);
+      const result = await searchLibrary(retrievalQuery, bookFilter, categoryFilter, { signal: controller.signal, staticHost: usesStaticCorpus });
       if (!controller.signal.aborted) {
         setSearchResult(result);
         setSearchTurns(turns => [...turns.slice(-5),{question:searchQuery.trim(),topic,result,context:{...searchContext},book:bookFilter,category:categoryFilter}]);
@@ -387,6 +391,7 @@ export function App() {
     handleTabChange(journey);
   };
   const currentJourneyContext: JourneyContext = journeyContext || {entity:{kind:'query',id:selectedQuery,label:selectedQuery || 'Start with your question',recordIds:(searchResult?.manuscript_matches || searchResult?.topManuscriptMatches || []).map(entry=>entry.id)},query:selectedQuery,demographics:submittedContext,returnTab:'search'};
+  const demoEntry = DemoLab ? entries.find(entry=>entry.id===demoRecord) : undefined;
   const herbOptions = herbs.map(h => h.name);
   return (
     <ExperienceContext.Provider value={{open:openJourney}}><div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] flex flex-col font-sans selection:bg-[#D4AF37] selection:text-[#0B130E]">
@@ -401,11 +406,31 @@ export function App() {
         onOpenConverter={() => setIsDosageConverterOpen(true)}
       />
 
+      {staging && <aside className="demo-banner staging-notice" aria-label="Staging preview">
+        <strong>MULIKA 2.0 — STAGING PREVIEW</strong>
+        <p>Sample stock and bookings. No payments or fulfillment. Use fictional health details only.</p>
+        <nav className="button-row" aria-label="Staging journeys">
+          <a href="#demo">Demo marketplace and basket</a><a href="#demo?area=consult">Demo consultations</a>
+          {internalTools && <><a href="#professional">Professional Console</a><a href="#ops">Operations Console</a></>}
+        </nav>
+      </aside>}
+      <Suspense fallback={<p role="status">Opening library…</p>}>
       <main id="main-content" tabIndex={-1} className="flex-1 pb-24 lg:pb-16">
-        {!['home','search','make','buy','consult'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
+        {!['home','search','make','buy','consult','recipes','demo','ops','professional'].includes(activeTab) && <BotanicalBanner page={activeTab === 'codex' && codexTarget?.initialViewMode === 'compare' ? 'compare' : activeTab} compact={activeTab === 'search' || activeTab === 'codex'}/>}
         {actionError && <div role="alert" className="error-state">{actionError}<button onClick={() => setActionError(null)}>Dismiss</button></div>}
         {activeTab === 'home' && <BotanicalHome navigate={handleTabChange} onSearch={handleSearch} herbs={herbs} onHerb={id => { setSelectedHerbId(id); handleTabChange('herbs'); }} onCustomize={() => { setSearchContext(context => ({...context, enabled:true})); handleTabChange('search'); }}/>}
-        {['make','buy','consult'].includes(activeTab) && <ExperiencePage key={activeTab+currentJourneyContext.entity.id} journey={activeTab as Journey} context={currentJourneyContext} entries={entries} herbs={herbs} back={() => handleTabChange(currentJourneyContext.returnTab)} source={entry => handleNavigateToSource(entry.source_id,entry.page,entry.id)} herb={id => {setSelectedHerbId(id);handleTabChange('herbs');}} move={(journey,ingredient) => {setJourneyContext({...currentJourneyContext,ingredient});handleTabChange(journey);}}/>}
+        {activeTab === 'consult' && DemoLab && <div className="experience-page"><a className="primary-button" href="#demo?area=consult">Explore fictional practitioners</a></div>}
+        {['make','buy','consult'].includes(activeTab) && <ExperiencePage saved={isRecipeSaved} save={handleSaveRecipe} onRelated={entry=>setJourneyContext({...currentJourneyContext,entity:{kind:"formulation",id:entry.id,label:entry.herb,recordIds:[entry.id]}})} demo={DemoLab ? id=>{setDemoRecord(id);handleTabChange("demo");}:undefined} key={activeTab+currentJourneyContext.entity.id} journey={activeTab as Journey} context={currentJourneyContext} entries={entries} herbs={herbs} back={() => handleTabChange(currentJourneyContext.returnTab)} source={entry => handleNavigateToSource(entry.source_id,entry.page,entry.id)} herb={id => {setIngredientReturn(true);setSelectedHerbId(id);handleTabChange('herbs');}} move={(journey,ingredient) => {setJourneyContext({...currentJourneyContext,ingredient});handleTabChange(journey);}}/>}
+        {activeTab === 'herbs' && ingredientReturn && <div className="experience-page"><button onClick={() => {
+          setIngredientReturn(false);
+          handleTabChange('make');
+        }}>Back to preparation</button></div>}
+        {(activeTab === 'recipes' || journeyContext?.returnTab === 'recipes') && <div hidden={activeTab !== 'recipes'}><PreparationLibrary entries={entries} herbs={herbs} saved={isRecipeSaved} onSave={handleSaveRecipe} onOpen={entry =>
+          openJourney('make', {kind:'formulation', id:entry.id, label:entry.herb, recordIds:[entry.id]})
+        }/></div>}
+        {activeTab === 'demo' && DemoLab && <Suspense fallback={<p role="status">Opening demo…</p>}><DemoLab onHerb={id=>{setSelectedHerbId(id);handleTabChange("herbs");}} recipe={demoEntry ? recipeRecord(demoEntry,herbs):undefined} onReturn={demoRecord ? ()=>handleTabChange("make"):undefined}/></Suspense>}
+        {activeTab === 'professional' && ProfessionalConsole && <Suspense fallback={<p role="status">Opening workspace…</p>}><ProfessionalConsole/></Suspense>}
+        {activeTab === 'ops' && Operations && <Suspense fallback={<p role="status">Opening console…</p>}><Operations entries={entries}/></Suspense>}
         {activeTab === 'index' && <CodexIndex navigate={handleTabChange} entriesCount={entries.length} herbsCount={herbs.length}/>}
         {activeTab === 'search' && (
           <div className="space-y-6">
@@ -428,6 +453,7 @@ export function App() {
               onOpenConverter={() => setIsDosageConverterOpen(true)}
             />
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <p className="sr-only" role="status" aria-atomic="true">{loading ? 'Searching Mulika’s sources.' : searchResult ? searchResult.is_abstention ? 'Search complete. No sufficiently direct manuscript match.' : `Search complete. ${(searchResult.manuscript_matches || searchResult.topManuscriptMatches || []).length} source records for ${submittedQuery}.` : ''}</p>
               {searchError && <div className="error-state" role="alert"><h2>We couldn’t reach the Mulika library.</h2><p>No answer has been generated. {searchError}</p><button className="primary-button" onClick={() => handleSearch(query)}>Retry search</button></div>}
               {!searchResult && !loading && !searchError && <DiscoveryPaths navigate={handleTabChange} search={handleSearch} savedCount={savedRemedies.length} openSaved={() => setIsSavedDrawerOpen(true)}/>}
               {searchTurns.length>1 && <nav className="conversation-history" aria-label="Questions in this session"><span>Your questions</span>{searchTurns.map((turn,index)=><button key={index} aria-current={turn.question===submittedQuery && turn.topic===submittedTopic ? 'step' : undefined} onClick={()=>{searchController.current?.abort();setLoading(false);setSearchError(null);setJourneyContext(null);setQuery(turn.question);setSubmittedQuery(turn.question);setSubmittedTopic(turn.topic);setSearchResult(turn.result);setSubmittedContext(turn.context);setSearchContext(turn.context);setBookFilter(turn.book);setCategoryFilter(turn.category);}}>{turn.question}</button>)}</nav>}
@@ -435,6 +461,7 @@ export function App() {
               <SearchResultsView
                 context={submittedContext}
                 key={submittedQuery}
+                onOpenHerb={id=>{setSelectedHerbId(id);handleTabChange("herbs");}}
                 query={submittedQuery}
                 topic={submittedTopic}
                 onFollowup={question=>void handleSearch(question,true)}
@@ -453,7 +480,7 @@ export function App() {
                 onOpenSubmitModal={(condition) => {
                   handleOpenSubmitModal(undefined, condition, undefined);
                 }}
-                onVoteUserRemedy={handleVoteUserRemedy}
+                onVoteUserRemedy={undefined}
                 onNavigateToSource={handleNavigateToSource}
                 onNavigateToCompare={handleNavigateToCompare}
                 onSaveRecipe={handleSaveRecipe}
@@ -515,7 +542,7 @@ export function App() {
                 setActiveTab('ailments');
                 updateUrlHash('ailments');
               }}
-              onVoteUserRemedy={handleVoteUserRemedy}
+              onVoteUserRemedy={undefined}
             />
           </div>
         )}
@@ -534,7 +561,7 @@ export function App() {
                 updateUrlHash('herbs');
               }}
               onOpenSubmitModal={handleOpenSubmitModal}
-              onVoteUserRemedy={handleVoteUserRemedy}
+              onVoteUserRemedy={undefined}
               onNavigateToCodex={handleNavigateToSource}
               onSaveRecipe={handleSaveRecipe}
               isRecipeSaved={isRecipeSaved}
@@ -560,7 +587,7 @@ export function App() {
               userRemedies={userRemedies}
               onAddNote={handleAddNote}
               onVoteNote={handleVoteNote}
-              onVoteUserRemedy={handleVoteUserRemedy}
+              onVoteUserRemedy={undefined}
               onOpenSubmitRemedyModal={() => handleOpenSubmitModal()}
               herbOptions={herbOptions}
             />
@@ -580,6 +607,7 @@ export function App() {
           </div>
         )}
       </main>
+      </Suspense>
 
       {/* Saved Remedies Drawer */}
       <SavedRemediesDrawer

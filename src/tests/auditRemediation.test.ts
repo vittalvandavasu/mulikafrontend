@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {validateCitations} from '../lib/citationValidator';
+import {searchBundledCorpus} from '../services/api';
+import {MANUSCRIPT_ENTRIES} from '../data/manuscripts';
+import {ThreeStateStatus,SourceVerificationStatus} from '../types';
+import {preparationAction,pendingSafety} from '../lib/editorialReview';
+import {studyDesign} from '../services/research';
+
+const entry=MANUSCRIPT_ENTRIES.find(item=>item.id==='mulika-p9-1')!;
+const verified={...entry,verification_status:SourceVerificationStatus.SOURCE_VERIFIED};
+const uncollated={...entry,verification_status:SourceVerificationStatus.SOURCE_REFERENCED};
+const unrelated={...verified,id:'unrelated',herb:'Neem',herb_full:'Neem',telugu:'',botanical:'Azadirachta indica',ailment:'Skin',preparation_type:'Paste'};
+assert.equal(validateCitations([unrelated,uncollated],'ginger').recommendedStatus,ThreeStateStatus.INFERRED);
+assert.equal(validateCitations([verified,uncollated],'ginger').recommendedStatus,ThreeStateStatus.INFERRED);
+assert.equal(validateCitations([verified],'ginger quantum teleportation').recommendedStatus,ThreeStateStatus.UNKNOWN);
+assert.equal(searchBundledCorpus('ginger quantum teleportation','ALL','ALL').status,ThreeStateStatus.UNKNOWN);
+assert.equal(preparationAction({kind:'query',id:'q',label:'Question',recordIds:[entry.id]}),null);
+assert.equal(preparationAction({kind:'formulation',id:entry.id,label:entry.herb,recordIds:[entry.id]}),'View historical record');
+assert.equal(pendingSafety.selfPreparation,'unreviewed');
+assert.equal(studyDesign(['Journal Article']),'Study design not classified');
+assert.equal(studyDesign(['Journal Article','Meta-Analysis']),'Meta-analysis');
+console.log('PASS: direct relevance, structural-only citation rejection, mixed collation, guarded actions and publication metadata');

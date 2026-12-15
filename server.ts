@@ -1,8 +1,7 @@
-import { scoreEntryMatch, searchTerms } from './src/lib/searchUnderstanding.ts';
+import { searchBundledCorpus } from './src/services/api.ts';
 import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI } from '@google/genai';
 import { MANUSCRIPT_ENTRIES } from './src/data/manuscripts.ts';
 import { HERB_MONOGRAPHS } from './src/data/herbs.ts';
 import { AILMENT_DIRECTORIES } from './src/data/ailments.ts';
@@ -18,48 +17,6 @@ import {
   BotanicalConfidence 
 } from './src/types.ts';
 import { adaptToProvenanceRecord } from './src/lib/provenanceAdapter.ts';
-import { validateCitations, validatePostSynthesisCitations } from './src/lib/citationValidator.ts';
-
-// In-memory cache for search responses to prevent duplicate calls and conserve quota
-const searchCache = new Map<string, any>();
-const MAX_SEARCH_CACHE = 150;
-let geminiRateLimitCooldownUntil = 0;
-
-function generateDeterministicSynthesis(
-  query: string,
-  topMatches: any[]
-) {
-  const topEntry = topMatches[0];
-  const matchedAilment = AILMENT_DIRECTORIES.find(a =>
-    topEntry && (
-      a.id.toLowerCase().includes(topEntry.ailment.toLowerCase()) ||
-      topEntry.ailment.toLowerCase().includes(a.name.toLowerCase()) ||
-      query.toLowerCase().includes(a.name.toLowerCase())
-    )
-  );
-
-  const citations = topMatches.slice(0, 3).map(m => 
-    `• ${m.herb} (${m.telugu}) for ${m.ailment}: "${m.remedy}" (Source: ${m.source_short}, Page ${m.page})`
-  ).join('\n');
-
-  const manuscriptSummary = `The classical Telugu treatises document page-cited formulations for ${topEntry?.ailment || 'this condition'}:\n${citations}`;
-
-  // No general scientific or dietary claims without a claim-specific source.
-  const modernCrossref = '';
-  const pathyaGuidance: string[] = [];
-
-  const safetyNote = (matchedAilment?.red_flags && matchedAilment.red_flags.length > 0)
-    ? `Emergency red-flags requiring conventional medical evaluation: ${matchedAilment.red_flags.slice(0, 2).join('; ')}.`
-    : 'Historical Ayurvedic formulation for scholarly reference. Does not replace professional clinical diagnosis. Consult a qualified BAMS physician.';
-
-  return {
-    queryUnderstoodAs: `Ayurvedic therapeutic protocols and manuscript formulations for "${query}"`,
-    manuscriptSummary,
-    modernCrossref,
-    pathyaGuidance,
-    safetyNote
-  };
-}
 
 // In-memory store for user submitted remedies
 let userRemediesStore: UserSubmittedRemedy[] = [...INITIAL_USER_REMEDIES];
@@ -100,19 +57,6 @@ let readerNotesStore: ReaderNote[] = [
     book_reference: 'Ayurveda Mulika Prayogavali, Pg 9'
   }
 ];
-
-function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build'
-      }
-    }
-  });
-}
 
 async function startServer() {
   const app = express();
@@ -175,60 +119,10 @@ async function startServer() {
   });
 
   // API Route: User Submitted Remedies (POST)
-  app.post('/api/user-remedies', (req, res) => {
-    const {
-      author_name,
-      author_role,
-      ailment_id,
-      ailment_name,
-      herb_names,
-      title,
-      ingredients,
-      preparation_instructions,
-      dosage_usage,
-      source_tradition,
-      precautions
-    } = req.body;
 
-    if (!title || typeof title !== 'string' || !title.trim()) {
-      return res.status(400).json({ error: 'Title is required for the remedy.' });
-    }
-    if (!preparation_instructions || typeof preparation_instructions !== 'string' || !preparation_instructions.trim()) {
-      return res.status(400).json({ error: 'Preparation instructions are required.' });
-    }
-    if (!dosage_usage || typeof dosage_usage !== 'string' || !dosage_usage.trim()) {
-      return res.status(400).json({ error: 'Dosage and usage instructions are required.' });
-    }
-
-    const newRemedy: UserSubmittedRemedy = {
-      id: 'user-rem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-      author_name: (author_name && author_name.trim()) ? author_name.trim() : 'Anonymous Ayurvedic Reader',
-      author_role: author_role || 'Home User',
-      herb_telugu: (Array.isArray(herb_names) && herb_names[0]) ? herb_names[0] : 'మూలిక',
-      herb_common: (Array.isArray(herb_names) && herb_names[0]) ? herb_names[0] : 'Traditional Herb',
-      ailment: ailment_name || 'General Condition',
-      recipe: `${title.trim()}: ${preparation_instructions.trim()} (Dosage: ${dosage_usage.trim()})`,
-      source_tradition: source_tradition ? source_tradition.trim() : 'Household oral folklore',
-      verification_status: 'unverified',
-      upvotes: 1,
-      timestamp: new Date().toISOString().split('T')[0],
-      notes: precautions ? precautions.trim() : undefined
-    };
-
-    userRemediesStore.unshift(newRemedy);
-    res.json({ success: true, remedy: newRemedy });
-  });
 
   // API Route: User Remedy Upvote (POST)
-  app.post('/api/user-remedies/:id/vote', (req, res) => {
-    const { id } = req.params;
-    const rem = userRemediesStore.find(r => r.id === id);
-    if (!rem) {
-      return res.status(404).json({ error: 'Remedy not found' });
-    }
-    rem.upvotes = (rem.upvotes || 0) + 1;
-    res.json({ success: true, upvotes: rem.upvotes });
-  });
+
 
   // API Route: Community Notes (GET)
   app.get('/api/community', (req, res) => {
@@ -244,227 +138,23 @@ async function startServer() {
   });
 
   // API Route: Community Notes (POST)
-  app.post('/api/community', (req, res) => {
-    const { author, herb, ailment, message, tags, book_reference } = req.body;
-    if (!message || typeof message !== 'string' || !message.trim()) {
-      return res.status(400).json({ error: 'Message cannot be empty.' });
-    }
-    const newNote: ReaderNote = {
-      id: 'note-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-      manuscript_id: 'general',
-      page: 1,
-      author_name: (author && author.trim()) ? author.trim() : 'Ayurvedic Reader',
-      note_type: 'clinical_observation',
-      content: message.trim(),
-      timestamp: new Date().toISOString(),
-      upvotes: 1
-    };
-    readerNotesStore.unshift(newNote);
-    res.json({ success: true, note: newNote });
-  });
+
 
   // API Route: Community Note Upvote (POST)
-  app.post('/api/community/:id/vote', (req, res) => {
-    const { id } = req.params;
-    const note = readerNotesStore.find(n => n.id === id);
-    if (!note) {
-      return res.status(404).json({ error: 'Note not found' });
-    }
-    note.upvotes = (note.upvotes || 0) + 1;
-    res.json({ success: true, upvotes: note.upvotes });
-  });
+
 
   // --- 7-STAGE DETERMINISTIC SEARCH & CITATION-GROUNDED SYNTHESIS PIPELINE ---
-  app.post('/api/search', async (req, res) => {
-    const { query, bookFilter, categoryFilter } = req.body;
-    if (!query || typeof query !== 'string' || !query.trim() || query.length > 1000) {
-      return res.status(400).json({ error: 'Query string is required.' });
+  app.post(['/api/user-remedies','/api/user-remedies/:id/vote','/api/community','/api/community/:id/vote'], (_req,res) => {
+    res.status(403).json({error:'Community writes are unavailable until account and moderation services are active.'});
+  });
+
+  app.post('/api/search', (req,res)=>{
+    const {query,bookFilter,categoryFilter}=req.body || {};
+    if(typeof query!=='string' || !query.trim() || query.length>1000) {
+      return res.status(400).json({error:'Enter a question of 1–1000 characters.'});
     }
-
-    const trimmedQuery = query.trim();
-    const cacheKey = `${bookFilter || 'ALL'}_${categoryFilter || 'ALL'}_${trimmedQuery.toLowerCase()}`;
-    if (searchCache.has(cacheKey)) {
-      return res.json(searchCache.get(cacheKey));
-    }
-
-    const queryTerms = searchTerms(trimmedQuery);
-
-    // Stage 1: Filter and score local manuscript matches
-    let rawMatches = MANUSCRIPT_ENTRIES
-      .map(entry => ({ entry, score: scoreEntryMatch(entry, queryTerms) }))
-      .filter(item => item.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map(item => item.entry);
-
-    if (bookFilter && bookFilter !== 'ALL') {
-      rawMatches = rawMatches.filter(e => e.source_id === bookFilter);
-    }
-    if (categoryFilter && categoryFilter !== 'ALL') {
-      rawMatches = rawMatches.filter(e => e.category === categoryFilter);
-    }
-
-    // Adapt matches to canonical Phase 1 provenance records
-    const topManuscriptMatches = rawMatches.slice(0, 8).map(adaptToProvenanceRecord);
-    const noManuscriptMatch = topManuscriptMatches.length === 0;
-
-    // Stage 2: Citation Validation & 3-State Determination
-    const citationValidation = validateCitations(topManuscriptMatches, trimmedQuery);
-    
-    // Stage 3: Abstention Rule Check
-    // If no verified/referenced entries match the query in the local corpus, ABSTAIN safely.
-    if (noManuscriptMatch || !citationValidation.isValid) {
-      const abstentionResponse = {
-        query_understood_as: trimmedQuery,
-        status: ThreeStateStatus.UNKNOWN,
-        is_abstention: true,
-        abstention_reason: 'The digitized Mulika corpus currently does not contain verified source evidence for this query. The system has abstained from generating speculative medical claims.',
-        manuscript_summary: 'No direct folio match found in the digitized Telugu treatises for this query.',
-        modern_crossref: 'Modern pharmacopeial correlations are unavailable without an identified botanical or formulation taxon in the corpus.',
-        safety_note: 'Do not attempt unverified home formulations. Consult a registered Ayurvedic practitioner (BAMS/MD) for clinical assessment.',
-        pathya_guidance: [],
-        topManuscriptMatches: [],
-        manuscript_matches: [],
-        claims: [],
-        verification_disclosure: 'Zero verified primary records identified for this search.'
-      };
-      searchCache.set(cacheKey, abstentionResponse);
-      return res.json(abstentionResponse);
-    }
-
-    // Stage 4: AI Synthesis over strictly retrieved context
-    const ai = getGeminiClient();
-    let queryUnderstoodAs = trimmedQuery;
-    let manuscriptSummary = '';
-    let modernCrossref = '';
-    let safetyNote = 'Historical Ayurvedic formulation for scholarly reference. Does not replace professional clinical diagnosis. Consult a qualified BAMS physician.';
-    let pathyaGuidance: string[] = [];
-    const modernSources: Array<{title:string;url:string}> = [];
-
-    const isCooldownActive = Date.now() < geminiRateLimitCooldownUntil;
-
-    if (ai && !isCooldownActive) {
-      // Use official non-deprecated active models with graceful fallback
-      const modelsToTry = ['gemini-3.8-flash', 'gemini-3.1-flash-lite'];
-      const prompt = `You are the Lead Scholarly Epistemology and Verification Engine for Mulika.
-Your task is to synthesize STRICTLY what the retrieved manuscript records say. Do NOT invent remedies, dosages, or cure claims.
-
-User Query: "${trimmedQuery}"
-
-Retrieved Provenance-Verified Records:
-${JSON.stringify(topManuscriptMatches.map(m => ({
-  source_title: m.source_title,
-  page: m.page,
-  herb: m.herb,
-  telugu: m.telugu,
-  ailment: m.ailment,
-  remedy_verbatim: m.remedy,
-  verification_status: m.verification_status
-})), null, 2)}
-
-Strict Instructions:
-1. "query_understood_as": Clarify user query in 1 objective sentence.
-2. "manuscript_summary": Summarize the traditional formulation(s) directly attested in the retrieved text. State clearly: "The source records traditional use of [Herb] for [Ailment] (Book: [Title], Page [Number])." NEVER claim it "cures" the disease.
-3. "modern_crossref": Empty string. No external scientific sources are supplied.
-4. "pathya_guidance": Empty array. No separately verified dietary records are supplied.
-5. "safety_note": Critical contraindications and medical red-flags requiring emergency conventional evaluation.
-
-Respond in pure JSON with keys: query_understood_as, manuscript_summary, modern_crossref, pathya_guidance (array of strings), safety_note.`;
-
-      for (const modelName of modelsToTry) {
-        try {
-          const response = await ai.models.generateContent({
-            model: modelName,
-            contents: prompt,
-            config: { responseMimeType: 'application/json' }
-          });
-
-          if (response.text) {
-            const parsed = JSON.parse(response.text);
-            const rawSummary = parsed.manuscript_summary || '';
-
-            // STAGE 5: POST-LLM CITATION GATEKEEPER
-            // Deterministically verify the generated text does NOT cite ungrounded pages or treatises
-            const postValidation = validatePostSynthesisCitations(rawSummary, topManuscriptMatches);
-
-            if (postValidation.passed) {
-              if (parsed.query_understood_as) queryUnderstoodAs = parsed.query_understood_as;
-              manuscriptSummary = rawSummary;
-              // External science is retrieved independently, never inferred from a manuscript match.
-              // Keep the deterministic safety notice.
-              // Dietary advice requires its own claim-level provenance.
-              break;
-            } else {
-              console.info('Post-LLM Citation Gatekeeper requested grounded fallback.');
-              manuscriptSummary = '';
-            }
-          }
-        } catch (err: any) {
-          const isQuotaOrRateLimit = err?.status === 'RESOURCE_EXHAUSTED' || err?.code === 429 ||
-            String(err?.message || '').includes('quota') ||
-            String(err?.message || '').includes('rate') ||
-            String(err?.message || '').includes('429');
-          const isHighDemand = err?.status === 'UNAVAILABLE' || err?.code === 503 ||
-            String(err?.message || '').includes('high demand');
-
-          if (isQuotaOrRateLimit) {
-            geminiRateLimitCooldownUntil = Date.now() + 60000;
-            console.info('Gemini API free tier rate limit active; engaging deterministic manuscript synthesis.');
-            break;
-          } else if (isHighDemand) {
-            console.info(`Model ${modelName} temporarily high demand (503); engaging next option.`);
-          } else {
-            console.info(`Model ${modelName} unavailable, falling back to deterministic synthesis.`);
-          }
-        }
-      }
-    }
-
-    // Deterministic fallback if AI synthesis offline, in rate-limit cooldown, or rejected by Post-LLM Gatekeeper
-    if (!manuscriptSummary) {
-      const deterministic = generateDeterministicSynthesis(trimmedQuery, topManuscriptMatches);
-      manuscriptSummary = deterministic.manuscriptSummary;
-      modernCrossref = deterministic.modernCrossref;
-      pathyaGuidance = deterministic.pathyaGuidance;
-      safetyNote = deterministic.safetyNote;
-      if (!queryUnderstoodAs || queryUnderstoodAs === trimmedQuery) {
-        queryUnderstoodAs = deterministic.queryUnderstoodAs;
-      }
-    }
-
-    // Match user submitted remedies separately under Community / Field Notes
-    const userSubmittedMatches = userRemediesStore.filter(rem => {
-      const text = `${rem.herb_common} ${rem.herb_telugu} ${rem.ailment} ${rem.recipe}`.toLowerCase();
-      return queryTerms.some(t => t.length > 2 && text.includes(t));
-    }).slice(0, 4);
-
-    const finalResult = {
-      query_understood_as: queryUnderstoodAs,
-      status: citationValidation.recommendedStatus,
-      status_detail: citationValidation.statusDetail,
-      status_explanation: citationValidation.recommendedStatus === ThreeStateStatus.SUPPORTED
-        ? 'Directly supported by manually verified primary manuscript folios in the Mulika Codex.'
-        : 'Direct manuscript reference — physical folio verification pending.',
-      verification_disclosure: citationValidation.verificationDisclosure,
-      manuscript_summary: manuscriptSummary,
-      modern_crossref: modernCrossref,
-      safety_note: safetyNote,
-      pathya_guidance: pathyaGuidance,
-      topManuscriptMatches,
-      manuscript_matches: topManuscriptMatches,
-      claims: citationValidation.validatedClaims,
-      modern_sources: modernSources,
-      user_submitted_matches: userSubmittedMatches,
-      is_abstention: false,
-      post_validation_passed: true
-    };
-
-    if (searchCache.size >= MAX_SEARCH_CACHE) {
-      const firstKey = searchCache.keys().next().value;
-      if (firstKey) searchCache.delete(firstKey);
-    }
-    searchCache.set(cacheKey, finalResult);
-
-    res.json(finalResult);
+    return res.json(searchBundledCorpus(query.trim(), typeof bookFilter==='string'?bookFilter:'ALL',
+      typeof categoryFilter==='string'?categoryFilter:'ALL'));
   });
 
   // Vite middleware for development vs static serve for production

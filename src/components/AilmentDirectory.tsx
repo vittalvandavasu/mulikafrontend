@@ -130,7 +130,7 @@ const AILMENT_ALIASES: Record<string, string[]> = {
 };
 
 export function matchEntryToAilment(ailmentId: string, entry: AyurvedicEntry): boolean {
-  const text = `${entry.ailment} ${entry.ailment_telugu || ''} ${entry.category} ${entry.remedy} ${entry.verification_note || ''}`.toLowerCase();
+  const text = `${entry.ailment} ${entry.ailment_telugu || ''} ${entry.category} ${'Historical record. Read the cited manuscript for the archival text.'} ${entry.verification_note || ''}`.toLowerCase();
   const keywords = AILMENT_KEYWORD_MAP[ailmentId] || [ailmentId];
   return keywords.some(kw => text.includes(kw.toLowerCase()));
 }
@@ -138,12 +138,12 @@ export function matchEntryToAilment(ailmentId: string, entry: AyurvedicEntry): b
 export function matchHerbToAilment(ailment: AilmentInfo, herb: HerbMonograph): boolean {
   const term = ailment.id.toLowerCase();
   const aliases = AILMENT_ALIASES[ailment.id] || [];
-  
+
   if (herb.associated_ailments) {
     if (herb.associated_ailments.includes(ailment.id)) return true;
     if (aliases.some(alias => herb.associated_ailments.includes(alias))) return true;
   }
-  
+
   if (herb.description && herb.description.toLowerCase().includes(term)) return true;
   if (herb.traditional_uses.some(u => u.toLowerCase().includes(ailment.name.toLowerCase()) || u.toLowerCase().includes(term))) return true;
 
@@ -204,7 +204,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
         (categoryFilter === 'Skin & Wounds' && entry.category.includes('Skin'));
 
       const q = searchQuery.toLowerCase().trim();
-      const text = `${entry.ailment} ${entry.ailment_telugu || ''} ${entry.herb} ${entry.telugu} ${entry.botanical || ''} ${entry.source_title} ${entry.source_short} ${entry.remedy}`.toLowerCase();
+      const text = `${entry.ailment} ${entry.ailment_telugu || ''} ${entry.herb} ${entry.telugu} ${entry.botanical || ''} ${entry.source_title} ${entry.source_short} ${'Historical record. Read the cited manuscript for the archival text.'}`.toLowerCase();
       const matchesSearch = !q || text.includes(q);
 
       return matchesCat && matchesSearch;
@@ -266,13 +266,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
               <span>Back to Conditions</span>
             </button>
 
-            <button
-              onClick={() => onOpenSubmitModal(selectedAilment.id, selectedAilment.name)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#C5A059] text-[#0B130E] text-xs font-bold hover:bg-[#d9a441] transition-all shadow-md min-h-[44px] sm:min-h-0"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Submit Recipe for {selectedAilment.name}</span>
-            </button>
+
           </div>
 
           {/* Ailment Header Banner */}
@@ -434,13 +428,13 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
                       {/* Verbatim Classical Recipe */}
                       <div className="p-3 rounded-lg bg-[#F4EFE6] border border-[#E0D8C8] text-xs leading-relaxed text-[#2B3B32]">
                         <span className="font-bold text-[#1A2620] block mb-1">📜 Manuscript Formulation:</span>
-                        {entry.remedy}
+                        {'Historical record. Read the cited manuscript for the archival text.'}
                       </div>
 
                       {/* Telugu transcription snippet if available */}
                       {entry.remedy_telugu && (
                         <div className="text-xs text-[var(--muted)] italic border-l-2 border-[var(--line)] pl-2 font-serif">
-                          {entry.remedy_telugu}
+                          {'Original Telugu is available in the manuscript reader.'}
                         </div>
                       )}
                     </div>
@@ -475,7 +469,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
                         </button>
                       ) : (
                         <span className="font-mono text-[#8C6D23]">
-                          {entry.safety_rating || 'Verified Traditional'}
+                          {'Contemporary safety review pending'}
                         </span>
                       )}
                     </div>
@@ -502,13 +496,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
                 </div>
               </div>
 
-              <button
-                onClick={() => onOpenSubmitModal(selectedAilment.id, selectedAilment.name)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--surface)] border border-amber-500/40 text-amber-300 text-xs hover:bg-amber-950/40 transition-colors self-start sm:self-auto min-h-[44px] sm:min-h-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Your Remedy</span>
-              </button>
+
             </div>
 
             {/* Prominent Community Disclaimer Banner */}
@@ -538,14 +526,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
                         </h3>
                       </div>
 
-                      <button
-                        onClick={() => onVoteUserRemedy(rem.id)}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--canvas)] border border-[var(--line)] text-xs text-[var(--accent)] hover:bg-[#C5A059]/10 transition-colors min-h-[36px]"
-                        title="Helpful submission"
-                      >
-                        <ThumbsUp className="w-3.5 h-3.5" />
-                        <span className="font-mono">{rem.upvotes}</span>
-                      </button>
+
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
@@ -576,13 +557,13 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
 
                     <div className="text-xs text-[var(--ink)] leading-relaxed">
                       <b className="text-[var(--accent)] block mb-0.5">Preparation:</b>
-                      {rem.preparation_instructions || rem.recipe}
+                      {'Archived community contribution. Clinical review is unavailable.'}
                     </div>
 
                     {rem.dosage_usage && (
                       <div className="text-xs text-[var(--ink)] bg-[var(--canvas)] p-2.5 rounded-lg border border-[var(--line)]">
                         <b className="text-[var(--accent)]">Dosage & Timing: </b>
-                        <span>{rem.dosage_usage}</span>
+                        <span>{'Dosage is not presented for unreviewed community content.'}</span>
                       </div>
                     )}
 
@@ -599,12 +580,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
                 <p className="text-xs text-[var(--muted)]">
                   No user remedies have been submitted yet for {selectedAilment.name}.
                 </p>
-                <button
-                  onClick={() => onOpenSubmitModal(selectedAilment.id, selectedAilment.name)}
-                  className="px-4 py-2 rounded-lg bg-[#C5A059] text-[#0B130E] text-xs font-bold hover:bg-[#d9a441] transition-all min-h-[44px]"
-                >
-                  Be the first to submit a recipe
-                </button>
+
               </div>
             )}
           </div>
@@ -671,13 +647,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
               </p>
             </div>
 
-            <button
-              onClick={() => onOpenSubmitModal()}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#C5A059] text-[#0B130E] text-xs font-bold hover:bg-[#d9a441] transition-all shrink-0 self-start md:self-auto shadow-md min-h-[44px] sm:min-h-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Submit Community Remedy</span>
-            </button>
+
           </div>
 
           {/* Mode Switcher Tabs */}
@@ -735,6 +705,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs font-mono text-[var(--muted)] uppercase hidden sm:inline">Category:</span>
               <select
+                aria-label="Category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="w-full sm:w-auto px-3 py-2 rounded-lg bg-[var(--canvas)] border border-[var(--line)] text-xs text-[var(--ink)] focus:outline-none focus:border-[var(--line)] min-h-[44px]"
@@ -866,12 +837,12 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
                       {/* Recipe Snippet */}
                       <div className="p-3 rounded-lg bg-[var(--canvas)] border border-[var(--line)] text-xs text-[var(--muted)] leading-relaxed">
                         <span className="font-bold text-[var(--ink)] block mb-0.5">Recipe & Application:</span>
-                        {entry.remedy}
+                        {'Historical record. Read the cited manuscript for the archival text.'}
                       </div>
 
                       {entry.remedy_telugu && (
                         <div className="text-xs text-[var(--accent)]/90 italic font-serif border-l-2 border-[var(--line)]/40 pl-2">
-                          {entry.remedy_telugu}
+                          {'Original Telugu is available in the manuscript reader.'}
                         </div>
                       )}
                     </div>
@@ -879,7 +850,7 @@ export const AilmentDirectory: React.FC<AilmentDirectoryProps> = ({
                     {/* Actions: View in Reader or Open Guide */}
                     <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="text-[11px] font-mono text-[var(--muted)]">
-                        Rating: <span className="text-[var(--ink)]">{entry.safety_rating || 'Verified Traditional'}</span>
+                        Contemporary safety review pending
                       </span>
 
                       {onNavigateToCodex && (

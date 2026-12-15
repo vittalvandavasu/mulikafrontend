@@ -34,3 +34,10 @@ export async function searchResearch(topic:string, signal?:AbortSignal):Promise<
     return parseResearch(await response.json(),query);
   } finally { clearTimeout(timeout); signal?.removeEventListener('abort',abort); }
 }
+
+export function studyDesign(types:string[]) {
+  const labels=types.map(type=>type.toLowerCase());
+  const known=['systematic review','meta-analysis','randomized controlled trial','observational study','animal study','in vitro study'];
+  const label=known.find(value=>labels.includes(value));
+  return label ? label[0].toUpperCase()+label.slice(1) : 'Study design not classified';
+}

@@ -200,7 +200,7 @@ export function getTraditionalClaimRelationshipLabel(rel?: TraditionalClaimRelat
       return {
         label: 'Formulation differs',
         shortLabel: 'Formulation Differs',
-        badgeClass: 'bg-amber-950/60 text-amber-300 border-amber-500/40',
+        badgeClass: 'bg-[var(--warning)] text-[var(--warning-ink)] border-[var(--line)]',
         description: 'Shared therapeutic context but materially different preparation, vehicle (anupana), or plant part.'
       };
     case TraditionalClaimRelationship.UNIQUE_SOURCE_CLAIM:
@@ -208,7 +208,7 @@ export function getTraditionalClaimRelationshipLabel(rel?: TraditionalClaimRelat
       return {
         label: 'Appears only in this indexed source',
         shortLabel: 'Unique in Indexed Corpus',
-        badgeClass: 'bg-indigo-950/60 text-indigo-300 border-indigo-500/40',
+        badgeClass: 'bg-[var(--surface)] text-[var(--ink)] border-[var(--line)]',
         description: 'Unique within the currently indexed Mulika corpus (does not imply uniqueness across all unindexed historical literature).'
       };
     case TraditionalClaimRelationship.CONFLICTING_SOURCE_CLAIM:

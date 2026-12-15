@@ -1,0 +1,112 @@
+[
+  {
+    "herbId": "ginger",
+    "taxon": "Zingiber officinale",
+    "src": "/images/ginger-koehler.webp",
+    "type": "illustration",
+    "creator": "Franz Eugen Köhler",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Koeh-146-no_text.jpg",
+    "alt": "Ginger botanical plate showing leaves, flower spike and rhizome",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "vepa",
+    "taxon": "Azadirachta indica",
+    "src": "/images/specimens/vepa.webp",
+    "type": "photograph",
+    "creator": "Nativeplants garden",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Azadirachta_indica_%2831543%29.jpg",
+    "alt": "Botanical photograph of Azadirachta indica",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "tippateega",
+    "taxon": "Tinospora cordifolia",
+    "src": "/images/specimens/tippateega.webp",
+    "type": "photograph",
+    "creator": "Tmd",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Tinospora_cordifolia.jpg",
+    "alt": "Botanical photograph of Tinospora cordifolia",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "tulasi",
+    "taxon": "Ocimum tenuiflorum",
+    "src": "/images/specimens/tulasi.webp",
+    "type": "photograph",
+    "creator": "Dinesh Valke",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ocimum_tenuiflorum_%285138363709%29.jpg",
+    "alt": "Botanical photograph of Ocimum tenuiflorum",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "usiri",
+    "taxon": "Phyllanthus emblica",
+    "src": "/images/specimens/usiri.webp",
+    "type": "photograph",
+    "creator": "Sham dattatray chavhan",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Phyllanthus_emblica_370634689.jpg",
+    "alt": "Botanical photograph of Phyllanthus emblica",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "pippali",
+    "taxon": "Piper longum",
+    "src": "/images/specimens/pippali.webp",
+    "type": "illustration",
+    "creator": "William Woodville, Medical Botany",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Piper_longum_print.jpg",
+    "alt": "Botanical illustration of Piper longum",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "vaavili",
+    "taxon": "Vitex negundo",
+    "src": "/images/specimens/vaavili.webp",
+    "type": "photograph",
+    "creator": "Dinesh Valke",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Vitex_negundo_L._%2851324907655%29.jpg",
+    "alt": "Botanical photograph of Vitex negundo",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "nalleru",
+    "taxon": "Cissus quadrangularis",
+    "src": "/images/specimens/nalleru.webp",
+    "type": "photograph",
+    "creator": "Dinesh Valke",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cissus_quadrangularis_%284609690332%29.jpg",
+    "alt": "Botanical photograph of Cissus quadrangularis",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "kalabanda",
+    "taxon": "Aloe vera",
+    "src": "/images/specimens/kalabanda.webp",
+    "type": "photograph",
+    "creator": "Divya Chinnasamy",
+    "license": "CC0 1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:ALOE_VERA.jpg",
+    "alt": "Botanical photograph of Aloe vera",
+    "verification": "source-attributed"
+  },
+  {
+    "herbId": "musta",
+    "taxon": "Cyperus rotundus",
+    "src": "/images/specimens/musta.webp",
+    "type": "photograph",
+    "creator": "Javier martin",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Cyperus_rotundus_Enfoque_2010-7-11_LagunadelaMata.jpg",
+    "alt": "Botanical photograph of Cyperus rotundus",
+    "verification": "source-attributed"
+  }
+]
